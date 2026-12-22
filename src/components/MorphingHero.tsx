@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Pause, Play } from 'lucide-react';
+import { ArrowRight, ChevronRight, Pause, Play } from 'lucide-react';
 
 export interface HeroSlide {
   id: string;
@@ -32,7 +32,7 @@ export interface HeroSlide {
   buttonRadius: string;
 }
 
-export const HERO_DURATION_MS = 3200;
+export const HERO_DURATION_MS = 2200;
 
 export const HERO_SLIDES: HeroSlide[] = [
   {
@@ -210,13 +210,18 @@ export const HERO_SLIDES: HeroSlide[] = [
 interface Props {
   activeIndex: number;
   onSelectIndex: (index: number) => void;
+  autoPlayEnabled?: boolean;
 }
 
-export default function MorphingHero({ activeIndex, onSelectIndex }: Props) {
+export default function MorphingHero({
+  activeIndex,
+  onSelectIndex,
+  autoPlayEnabled = true,
+}: Props) {
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const slide = HERO_SLIDES[activeIndex];
-  const isPlaying = !paused && !hovered;
+  const isPlaying = autoPlayEnabled && !paused && !hovered;
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -241,7 +246,7 @@ export default function MorphingHero({ activeIndex, onSelectIndex }: Props) {
     <section
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="relative z-10 w-full min-h-[580px] sm:min-h-[620px] lg:min-h-[670px] flex flex-col justify-between overflow-hidden transition-colors duration-700"
+      className="relative z-10 w-full min-h-[calc(100svh-4rem)] sm:h-[calc(100svh-4rem)] sm:min-h-[460px] sm:max-h-[820px] flex flex-col justify-between overflow-hidden transition-colors duration-500"
       style={{ backgroundColor: slide.bg }}
       aria-label="Ejemplos visuales de estilos web por sector"
     >
@@ -256,7 +261,7 @@ export default function MorphingHero({ activeIndex, onSelectIndex }: Props) {
               alt={s.imageAlt}
               aria-hidden={!isActive}
               loading={idx === 0 ? 'eager' : 'lazy'}
-              className={`absolute inset-0 w-full h-full object-cover object-center sm:object-right transition-all duration-1000 ease-out select-none ${
+              className={`absolute inset-0 w-full h-full object-cover object-center sm:object-right transition-all duration-700 ease-out select-none ${
                 isActive ? 'opacity-100 scale-100' : 'opacity-0 scale-105'
               }`}
             />
@@ -265,28 +270,28 @@ export default function MorphingHero({ activeIndex, onSelectIndex }: Props) {
 
         {/* Degradado izquierda -> derecha (escritorio) */}
         <div
-          className="hidden sm:block absolute inset-0 transition-all duration-700"
+          className="hidden sm:block absolute inset-0 transition-all duration-500"
           style={{ background: desktopGradient }}
         />
         {/* Degradado vertical legible (móvil) */}
         <div
-          className="sm:hidden absolute inset-0 transition-all duration-700"
+          className="sm:hidden absolute inset-0 transition-all duration-500"
           style={{ background: mobileGradient }}
         />
       </div>
 
       {/* Contenido principal alineado a la izquierda */}
-      <div className="relative z-10 flex-1 flex items-center w-full max-w-6xl mx-auto px-5 sm:px-6 pt-16 sm:pt-20 pb-10">
+      <div className="relative z-10 flex-1 flex items-center w-full max-w-6xl mx-auto px-5 sm:px-6 pt-8 sm:pt-10 lg:pt-12 pb-6 sm:pb-8">
         <div key={slide.id} className="max-w-2xl hero-fade-up">
           <p
-            className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] mb-5 transition-colors duration-500"
+            className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] mb-3 sm:mb-4 transition-colors duration-500"
             style={{ color: slide.accent }}
           >
             {slide.eyebrow}
           </p>
 
           <h1
-            className="text-[2.6rem] sm:text-[3.85rem] lg:text-[4.65rem] leading-[1.03] mb-6 transition-colors duration-500"
+            className="text-[2.35rem] sm:text-[clamp(2.5rem,7.2vh,4.55rem)] leading-[1.03] mb-4 sm:mb-5 transition-colors duration-500"
             style={{
               fontFamily: slide.fontFamily,
               fontWeight: slide.headingWeight,
@@ -308,7 +313,7 @@ export default function MorphingHero({ activeIndex, onSelectIndex }: Props) {
           </h1>
 
           <p
-            className="text-sm sm:text-lg leading-relaxed max-w-lg mb-8 sm:mb-9 transition-colors duration-500"
+            className="text-sm sm:text-base lg:text-lg leading-relaxed max-w-lg mb-5 sm:mb-7 transition-colors duration-500"
             style={{ color: slide.mutedInk }}
           >
             {slide.subtitle}
@@ -317,7 +322,7 @@ export default function MorphingHero({ activeIndex, onSelectIndex }: Props) {
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <a
               href={slide.ctaHref}
-              className="inline-flex items-center justify-center gap-2.5 font-semibold px-6 sm:px-7 py-3.5 text-sm sm:text-base transition-all duration-300 hover:brightness-110 active:scale-[0.98] shadow-lg"
+              className="inline-flex items-center justify-center gap-2.5 font-semibold px-5 sm:px-7 py-3 sm:py-3.5 text-sm sm:text-base transition-all duration-300 hover:brightness-110 active:scale-[0.98] shadow-lg"
               style={{
                 backgroundColor: slide.accent,
                 color: slide.accentInk,
@@ -330,7 +335,7 @@ export default function MorphingHero({ activeIndex, onSelectIndex }: Props) {
 
             <a
               href={slide.secondaryHref}
-              className="inline-flex items-center justify-center font-semibold px-5 py-3.5 text-sm sm:text-base border transition-all duration-300 hover:opacity-100 opacity-90"
+              className="inline-flex items-center justify-center font-semibold px-5 py-3 sm:py-3.5 text-sm sm:text-base border transition-all duration-300 hover:opacity-100 opacity-90"
               style={{
                 color: slide.ink,
                 borderColor: slide.isDark
@@ -349,7 +354,7 @@ export default function MorphingHero({ activeIndex, onSelectIndex }: Props) {
       </div>
 
       {/* Selector inferior de sectores + barra de progreso */}
-      <div className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-6 pb-6 sm:pb-8">
+      <div className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-6 pb-5 sm:pb-6">
         <div className="flex items-center gap-3 sm:gap-4">
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 sm:gap-3.5 flex-1">
             {HERO_SLIDES.map((s, idx) => {
@@ -397,24 +402,45 @@ export default function MorphingHero({ activeIndex, onSelectIndex }: Props) {
             })}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setPaused((p) => !p)}
-            className="flex-shrink-0 w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer"
-            style={{
-              borderColor: slide.isDark
-                ? 'rgba(255,255,255,0.22)'
-                : 'rgba(15,23,42,0.18)',
-              color: slide.ink,
-              backgroundColor: slide.isDark
-                ? 'rgba(255,255,255,0.06)'
-                : 'rgba(255,255,255,0.65)',
-            }}
-            aria-label={paused ? 'Reanudar rotación de estilos' : 'Pausar rotación de estilos'}
-            title={paused ? 'Reanudar' : 'Pausar'}
-          >
-            {paused ? <Play size={12} /> : <Pause size={12} />}
-          </button>
+          <div className="flex items-center gap-1.5 flex-shrink-0">
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              className="w-8 h-8 rounded-full border flex items-center justify-center transition-all hover:brightness-110 active:scale-95 cursor-pointer"
+              style={{
+                borderColor: slide.isDark
+                  ? 'rgba(255,255,255,0.22)'
+                  : 'rgba(15,23,42,0.18)',
+                color: slide.ink,
+                backgroundColor: slide.isDark
+                  ? 'rgba(255,255,255,0.06)'
+                  : 'rgba(255,255,255,0.65)',
+              }}
+              aria-label={paused ? 'Reanudar rotación de estilos' : 'Pausar rotación de estilos'}
+              title={paused ? 'Reanudar' : 'Pausar'}
+            >
+              {paused ? <Play size={12} /> : <Pause size={12} />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onSelectIndex((activeIndex + 1) % HERO_SLIDES.length)}
+              className="w-8 h-8 rounded-full border flex items-center justify-center transition-all hover:brightness-110 active:scale-95 cursor-pointer"
+              style={{
+                borderColor: slide.isDark
+                  ? 'rgba(255,255,255,0.22)'
+                  : 'rgba(15,23,42,0.18)',
+                color: slide.ink,
+                backgroundColor: slide.isDark
+                  ? 'rgba(255,255,255,0.06)'
+                  : 'rgba(255,255,255,0.65)',
+              }}
+              aria-label="Siguiente diseño"
+              title="Siguiente diseño"
+            >
+              <ChevronRight size={14} />
+            </button>
+          </div>
         </div>
       </div>
     </section>

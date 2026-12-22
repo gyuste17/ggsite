@@ -7,12 +7,10 @@ import {
   CheckCircle2,
   FileText,
   Globe,
-  Moon,
   Send,
   ShieldCheck,
   Smartphone,
   Sparkles,
-  Sun,
   Zap,
 } from 'lucide-react';
 import sitesData from '@/data/sites.json';
@@ -55,7 +53,6 @@ const SECTOR_META: Record<
 };
 
 export default function MotherPage() {
-  const [darkMode, setDarkMode] = useState(false);
   const [heroIndex, setHeroIndex] = useState(0);
   const [isOverHero, setIsOverHero] = useState(true);
   const [formSubmitted, setFormSubmitted] = useState(false);
@@ -69,13 +66,21 @@ export default function MotherPage() {
   });
 
   useEffect(() => {
-    const onScroll = () => setIsOverHero(window.scrollY < 520);
+    const onScroll = () => {
+      const heroThreshold = Math.min(820, Math.max(460, window.innerHeight - 64)) - 100;
+      setIsOverHero(window.scrollY < heroThreshold);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, []);
 
   const activeSlide = HERO_SLIDES[heroIndex];
+  const darkMode = activeSlide.isDark;
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -107,7 +112,7 @@ export default function MotherPage() {
   const divider = darkMode ? 'border-slate-800/80' : 'border-slate-200/90';
 
   return (
-    <div className={`min-h-screen w-full overflow-x-hidden transition-colors duration-300 ${surface}`}>
+    <div className={`min-h-screen w-full overflow-x-hidden transition-colors duration-500 ${surface}`}>
       {/* Fondo sutil editorial con cuadrícula muy fina */}
       <div
         className="fixed inset-0 pointer-events-none z-0 opacity-[0.35]"
@@ -119,9 +124,9 @@ export default function MotherPage() {
         }}
       />
 
-      {/* HEADER (sincronizado con el Hero arriba, y con claro/oscuro al hacer scroll) */}
+      {/* HEADER (sincronizado automáticamente con el modo claro/oscuro del diseño activo) */}
       <header
-        className="sticky top-0 z-40 border-b backdrop-blur-xl transition-all duration-700"
+        className="sticky top-0 z-40 border-b backdrop-blur-xl transition-all duration-500"
         style={
           isOverHero
             ? {
@@ -187,31 +192,6 @@ export default function MotherPage() {
           </nav>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <button
-              onClick={() => setDarkMode((prev) => !prev)}
-              className="p-2 rounded-lg border transition-colors cursor-pointer"
-              style={
-                isOverHero
-                  ? {
-                      borderColor: activeSlide.isDark
-                        ? 'rgba(255,255,255,0.18)'
-                        : 'rgba(15,23,42,0.16)',
-                      backgroundColor: activeSlide.isDark
-                        ? 'rgba(255,255,255,0.06)'
-                        : 'rgba(255,255,255,0.7)',
-                      color: activeSlide.ink,
-                    }
-                  : {
-                      borderColor: darkMode ? '#334155' : '#e2e8f0',
-                      backgroundColor: darkMode ? '#0f172a' : '#ffffff',
-                      color: darkMode ? '#fbbf24' : '#334155',
-                    }
-              }
-              aria-label="Cambiar entre modo claro y oscuro"
-            >
-              {darkMode ? <Sun size={17} /> : <Moon size={17} />}
-            </button>
-
             <a
               href="#contact"
               className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 transition-all duration-500 hover:brightness-110"
@@ -236,8 +216,12 @@ export default function MotherPage() {
         </div>
       </header>
 
-      {/* HERO DINÁMICO (imagen derecha con degradado + cambio completo de estilo cada 3,2s) */}
-      <MorphingHero activeIndex={heroIndex} onSelectIndex={setHeroIndex} />
+      {/* HERO DINÁMICO (imagen derecha con degradado + cambio automático cada 2,2s) */}
+      <MorphingHero
+        activeIndex={heroIndex}
+        onSelectIndex={setHeroIndex}
+        autoPlayEnabled={isOverHero}
+      />
 
       {/* FRANJA DE CONFIANZA */}
       <div className={`relative z-10 border-b ${divider} ${darkMode ? 'bg-[#090d16]' : 'bg-white'}`}>
