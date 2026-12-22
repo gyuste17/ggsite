@@ -8,13 +8,26 @@ export interface SiteService {
 export interface SiteFeature {
   title: string;
   description: string;
-  icon?: string; // Nombre del icono
+  icon?: string;
+}
+
+export interface SiteStat {
+  value: string;
+  label: string;
+}
+
+export interface SiteTestimonial {
+  name: string;
+  role?: string;
+  quote: string;
 }
 
 export interface SiteConfig {
   id: string;
   subdomain: string;
+  customDomain?: string; // Dominio propio del cliente (ej: "barpaco.es") vía Cloudflare for SaaS
   name: string;
+  tagline?: string;
   sector: 'restaurante' | 'servicios' | 'belleza' | 'general';
   theme: {
     primary: string;     // color hexadecimal (ej: #ea580c)
@@ -28,8 +41,8 @@ export interface SiteConfig {
     address: string;
     city: string;
     mapsUrl?: string;
-    whatsappMessage?: string; // Mensaje por defecto para enviar por WhatsApp
-    schedule?: string;        // Horario comercial (ej: "Lunes a Viernes de 9:00 a 20:00")
+    whatsappMessage?: string;
+    schedule?: string;
   };
   logoUrl?: string;
   hero: {
@@ -38,8 +51,10 @@ export interface SiteConfig {
     backgroundImage?: string;
   };
   about: string;
+  stats?: SiteStat[];
   services: SiteService[];
   features?: SiteFeature[];
+  testimonials?: SiteTestimonial[];
   gallery?: string[];
   social?: {
     instagram?: string;

@@ -1,270 +1,132 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { SiteConfig } from '@/types/site';
 import LucideIcon from './Shared/LucideIcon';
+import DemoBar from './Shared/DemoBar';
 
 interface Props {
   config: SiteConfig;
 }
 
-const getRootDomain = () => {
-  if (typeof window === 'undefined') return '/';
-  const host = window.location.host;
-  const isLocalhost = host.includes('localhost') || host.includes('127.0.0.1');
-  const protocol = window.location.protocol + '//';
-  
-  if (isLocalhost) {
-    return `${protocol}localhost:3000`;
-  }
-  
-  const parts = host.split('.');
-  const isVercelApp = host.endsWith('vercel.app');
-  
-  if (isVercelApp) {
-    if (parts.length > 3) {
-      return `${protocol}${parts.slice(1).join('.')}`;
-    }
-  } else {
-    if (parts.length > 2) {
-      return `${protocol}${parts.slice(1).join('.')}`;
-    }
-  }
-  
-  return `${protocol}${host}`;
-};
-
 export default function RestaurantTemplate({ config }: Props) {
   const isDark = config.theme.dark;
-  const whatsappUrl = `https://wa.me/${config.contact.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(config.contact.whatsappMessage || 'Hola!')}`;
+  const cleanPhone = config.contact.phone.replace(/[^0-9]/g, '');
+  const baseWhatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
+    config.contact.whatsappMessage || `Hola, me gustaría reservar mesa en ${config.name}.`
+  )}`;
+
+  const [reservation, setReservation] = useState({
+    name: '',
+    guests: '2',
+    datetime: '',
+  });
+
+  const handleReservation = (e: React.FormEvent) => {
+    e.preventDefault();
+    const msg = `Hola ${config.name}, quiero solicitar una reserva:
+- Nombre: ${reservation.name}
+- Personas: ${reservation.guests}
+- Fecha y hora: ${reservation.datetime || 'Por confirmar'}`;
+    window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+  };
+
+  const bg = isDark ? 'bg-[#0f0c0a] text-stone-100' : 'bg-[#faf7f2] text-stone-900';
+  const muted = isDark ? 'text-stone-400' : 'text-stone-600';
+  const border = isDark ? 'border-stone-800' : 'border-stone-200/90';
 
   return (
-    <div className={`scroll-smooth ${isDark ? 'bg-slate-950 text-slate-100' : 'bg-stone-50 text-stone-900'}`}>
-      
+    <div className={`min-h-screen w-full overflow-x-hidden ${bg}`}>
+      <DemoBar siteName={config.name} sectorLabel="Hostelería" />
+
       {/* HEADER */}
-      <header className={`sticky top-0 z-50 backdrop-blur-md border-b transition-colors duration-200 ${
-        isDark ? 'bg-slate-950/80 border-slate-800/80' : 'bg-white/80 border-stone-200/80'
-      }`}>
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-          <a href="#" className="text-2xl font-black tracking-tight flex items-center gap-2">
+      <header
+        className={`sticky top-0 z-40 backdrop-blur-lg border-b transition-colors ${
+          isDark ? 'bg-[#0f0c0a]/90 border-stone-800/80' : 'bg-[#faf7f2]/90 border-stone-200/80'
+        }`}
+      >
+        <div className="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <a href="#" className="text-xl sm:text-2xl font-serif font-bold tracking-tight flex items-center gap-2">
             <span className="text-tenant-primary">
-              <LucideIcon name="Utensils" className="inline-block" size={28} />
+              <LucideIcon name="Utensils" size={22} />
             </span>
-            {config.name}
+            <span className="truncate">{config.name}</span>
           </a>
-          
-          <nav className="hidden md:flex items-center gap-8 font-medium">
-            <a href="#about" className={`hover:text-tenant-primary transition-colors ${isDark ? 'text-slate-300' : 'text-stone-600'}`}>Nosotros</a>
-            <a href="#menu" className={`hover:text-tenant-primary transition-colors ${isDark ? 'text-slate-300' : 'text-stone-600'}`}>Nuestra Carta</a>
-            <a href="#features" className={`hover:text-tenant-primary transition-colors ${isDark ? 'text-slate-300' : 'text-stone-600'}`}>Por qué elegirnos</a>
-            <a href="#contact" className={`hover:text-tenant-primary transition-colors ${isDark ? 'text-slate-300' : 'text-stone-600'}`}>Contacto</a>
+
+          <nav className={`hidden md:flex items-center gap-7 text-sm font-medium ${muted}`}>
+            <a href="#menu" className="hover:text-tenant-primary transition-colors">Carta</a>
+            <a href="#about" className="hover:text-tenant-primary transition-colors">Historia</a>
+            <a href="#gallery" className="hover:text-tenant-primary transition-colors">Ambiente</a>
+            <a href="#contact" className="hover:text-tenant-primary transition-colors">Reservas</a>
           </nav>
-          
-          <div className="flex items-center gap-4">
-            <a
-              href={getRootDomain()}
-              className={`flex items-center gap-1 font-bold text-xs sm:text-sm hover:text-tenant-primary transition-colors ${
-                isDark ? 'text-slate-400' : 'text-stone-500'
-              }`}
-            >
-              <LucideIcon name="ArrowLeft" size={15} />
-              Volver a ggsite
-            </a>
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-tenant-primary text-white font-semibold px-5 py-2.5 rounded-full hover:bg-tenant-primary/95 transition duration-300 shadow-md shadow-tenant-primary/10 flex items-center gap-2 text-sm"
-            >
-              <LucideIcon name="MessageCircle" size={18} />
-              Reservar Mesa
-            </a>
-          </div>
+
+          <a
+            href={baseWhatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-tenant-primary text-white font-semibold px-4 sm:px-5 py-2.5 rounded-full hover:opacity-90 transition text-xs sm:text-sm inline-flex items-center gap-1.5 whitespace-nowrap shadow-sm"
+          >
+            <LucideIcon name="MessageCircle" size={16} />
+            <span>Reservar mesa</span>
+          </a>
         </div>
       </header>
 
-      {/* HERO */}
-      <section className="relative min-h-[85vh] flex items-center justify-center py-20 px-6 overflow-hidden">
-        {/* Imagen de fondo */}
+      {/* HERO INMERSIVO */}
+      <section className="relative min-h-[80vh] flex items-end sm:items-center py-16 sm:py-24 px-5 sm:px-6 overflow-hidden bg-stone-950">
         {config.hero.backgroundImage && (
           <div className="absolute inset-0 z-0">
             <img
               src={config.hero.backgroundImage}
               alt={config.name}
-              className="w-full h-full object-cover filter brightness-45 scale-105 select-none"
+              className="w-full h-full object-cover opacity-70 scale-[1.02]"
             />
-            <div className={`absolute inset-0 bg-gradient-to-t ${
-              isDark ? 'from-slate-950 via-slate-950/70 to-slate-950/50' : 'from-stone-50 via-stone-50/75 to-stone-50/40'
-            }`} />
+            <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/55 to-stone-950/35" />
           </div>
         )}
 
-        <div className="relative z-10 max-w-4xl mx-auto text-center">
-          <span className="inline-block bg-tenant-primary/15 text-tenant-primary border border-tenant-primary/20 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-6">
-            Bienvenidos a {config.name}
-          </span>
-          <h1 className={`text-4xl sm:text-6xl font-black mb-6 tracking-tight leading-tight ${isDark ? 'text-white' : 'text-stone-900'}`}>
-            {config.hero.title}
-          </h1>
-          <p className={`text-lg sm:text-xl mb-10 max-w-2xl mx-auto leading-relaxed ${isDark ? 'text-slate-300' : 'text-stone-700'}`}>
-            {config.hero.subtitle}
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-              href="#menu"
-              className="bg-tenant-primary hover:bg-tenant-primary/95 text-white font-bold px-8 py-4 rounded-full transition duration-300 shadow-lg shadow-tenant-primary/20 flex items-center justify-center gap-2"
-            >
-              Ver la Carta
-              <LucideIcon name="Utensils" size={18} />
-            </a>
-            <a
-              href="#contact"
-              className={`font-bold px-8 py-4 rounded-full border transition duration-300 flex items-center justify-center gap-2 ${
-                isDark 
-                  ? 'border-slate-700 text-white hover:bg-slate-900' 
-                  : 'border-stone-300 text-stone-800 hover:bg-stone-100'
-              }`}
-            >
-              Horario y Contacto
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* SOBRE NOSOTROS */}
-      <section id="about" className="py-24 px-6 max-w-6xl mx-auto">
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-          <div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold mb-6 tracking-tight">
-              Nuestra Historia & Compromiso
-            </h2>
-            <p className={`text-lg leading-relaxed mb-6 ${isDark ? 'text-slate-300' : 'text-stone-700'}`}>
-              {config.about}
+        <div className="relative z-10 max-w-6xl mx-auto w-full">
+          <div className="max-w-2xl text-white">
+            <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-amber-200 mb-5">
+              <span className="w-6 h-px bg-amber-200" />
+              {config.tagline || `${config.name} · ${config.contact.city}`}
             </p>
-            <div className="flex flex-wrap gap-6 mt-8">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-tenant-primary/10 text-tenant-primary flex items-center justify-center">
-                  <LucideIcon name="Utensils" size={20} />
-                </div>
-                <div>
-                  <h4 className="font-bold text-sm">Comida Casera</h4>
-                  <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-stone-500'}`}>Ingredientes locales</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-tenant-primary/10 text-tenant-primary flex items-center justify-center">
-                  <LucideIcon name="Clock" size={20} />
-                </div>
-                <div>
-                  <h4 className="font-bold text-sm">Servicio Rápido</h4>
-                  <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-stone-500'}`}>Cálido y familiar</p>
-                </div>
-              </div>
+            <h1 className="text-4xl sm:text-6xl font-serif font-bold tracking-tight leading-[1.08] mb-6">
+              {config.hero.title}
+            </h1>
+            <p className="text-base sm:text-xl text-stone-200 leading-relaxed mb-9 max-w-xl">
+              {config.hero.subtitle}
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <a
+                href="#menu"
+                className="bg-tenant-primary hover:opacity-90 text-white font-semibold px-7 py-3.5 rounded-full transition inline-flex items-center justify-center gap-2 text-sm sm:text-base shadow-lg"
+              >
+                Ver la carta
+                <LucideIcon name="ArrowRight" size={17} />
+              </a>
+              <a
+                href="#contact"
+                className="bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white border border-white/25 font-semibold px-7 py-3.5 rounded-full transition inline-flex items-center justify-center gap-2 text-sm sm:text-base"
+              >
+                Horarios y ubicación
+              </a>
             </div>
           </div>
-          <div className="relative">
-            {config.gallery && config.gallery[0] && (
-              <div className="aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl">
-                <img
-                  src={config.gallery[0]}
-                  alt="Nuestra Cocina"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            )}
-            <div className="absolute -bottom-6 -left-6 w-32 h-32 bg-tenant-secondary rounded-2xl -z-10 opacity-60" />
-            <div className="absolute -top-6 -right-6 w-24 h-24 bg-tenant-primary/20 rounded-full -z-10 blur-xl" />
-          </div>
         </div>
       </section>
 
-      {/* CARTA / MENU */}
-      <section id="menu" className={`py-24 px-6 border-t border-b transition-colors duration-200 ${
-        isDark ? 'bg-slate-900/40 border-slate-900' : 'bg-stone-100/50 border-stone-200'
-      }`}>
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <span className="text-tenant-primary font-bold text-sm uppercase tracking-wider">Carta Recomendada</span>
-            <h2 className="text-3xl sm:text-5xl font-black mt-2 tracking-tight">Nuestras Especialidades</h2>
-            <div className="w-12 h-1 bg-tenant-primary mx-auto mt-4 rounded-full" />
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-8">
-            {config.services.map((plato, i) => (
-              <div
-                key={i}
-                className={`flex flex-col sm:flex-row gap-6 p-5 rounded-2xl border transition-all duration-300 hover:scale-[1.01] hover:shadow-xl ${
-                  isDark
-                    ? 'bg-slate-900 border-slate-800/60 hover:border-slate-700/80 hover:shadow-black/40'
-                    : 'bg-white border-stone-200/60 hover:border-stone-300 hover:shadow-stone-200/40'
-                }`}
-              >
-                {plato.imageUrl && (
-                  <div className="sm:w-36 sm:h-36 w-full h-44 rounded-xl overflow-hidden flex-shrink-0">
-                    <img
-                      src={plato.imageUrl}
-                      alt={plato.name}
-                      className="w-full h-full object-cover hover:scale-105 transition duration-500"
-                    />
-                  </div>
-                )}
-                <div className="flex flex-col justify-between flex-grow">
-                  <div>
-                    <div className="flex justify-between items-start gap-4 mb-2">
-                      <h3 className="font-bold text-lg sm:text-xl tracking-tight hover:text-tenant-primary transition-colors">
-                        {plato.name}
-                      </h3>
-                      {plato.price && (
-                        <span className="text-tenant-primary font-extrabold text-lg flex-shrink-0">
-                          {plato.price}
-                        </span>
-                      )}
-                    </div>
-                    <p className={`text-sm leading-relaxed ${isDark ? 'text-slate-400' : 'text-stone-600'}`}>
-                      {plato.description}
-                    </p>
-                  </div>
-                  <div className="mt-4 flex items-center justify-end">
-                    <a
-                      href={whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs font-semibold text-tenant-primary hover:underline flex items-center gap-1"
-                    >
-                      Pedir plato <LucideIcon name="ExternalLink" size={12} />
-                    </a>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CARACTERISTICAS */}
-      {config.features && (
-        <section id="features" className="py-24 px-6 max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <span className="text-tenant-primary font-bold text-sm uppercase tracking-wider">¿Por qué Paco?</span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold mt-2 tracking-tight">Qué nos hace diferentes</h2>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {config.features.map((feat, i) => (
-              <div
-                key={i}
-                className={`p-8 rounded-3xl border transition duration-300 ${
-                  isDark
-                    ? 'bg-slate-900/50 border-slate-800/80 hover:bg-slate-900'
-                    : 'bg-white border-stone-200 hover:bg-stone-50 hover:shadow-lg'
-                }`}
-              >
-                <div className="w-12 h-12 bg-tenant-primary/10 text-tenant-primary rounded-2xl flex items-center justify-center mb-6">
-                  {feat.icon && <LucideIcon name={feat.icon} size={24} />}
-                </div>
-                <h3 className="font-bold text-xl mb-3">{feat.title}</h3>
-                <p className={`text-sm leading-relaxed ${isDark ? 'text-slate-400' : 'text-stone-600'}`}>
-                  {feat.description}
+      {/* STATS STRIP */}
+      {config.stats && config.stats.length > 0 && (
+        <section className={`border-b ${border} ${isDark ? 'bg-stone-950/60' : 'bg-white'}`}>
+          <div className="max-w-6xl mx-auto px-5 sm:px-6 py-8 grid grid-cols-3 gap-4 text-center">
+            {config.stats.map((stat, i) => (
+              <div key={i}>
+                <p className="text-2xl sm:text-3xl font-serif font-bold text-tenant-primary">
+                  {stat.value}
+                </p>
+                <p className={`text-[11px] sm:text-xs font-medium uppercase tracking-wider mt-1 ${muted}`}>
+                  {stat.label}
                 </p>
               </div>
             ))}
@@ -272,159 +134,286 @@ export default function RestaurantTemplate({ config }: Props) {
         </section>
       )}
 
-      {/* GALLERY */}
-      {config.gallery && config.gallery.length > 1 && (
-        <section className={`py-24 px-6 transition-colors duration-200 ${
-          isDark ? 'bg-slate-900/20' : 'bg-stone-100/30'
-        }`}>
-          <div className="max-w-6xl mx-auto">
-            <h2 className="text-center text-3xl font-extrabold mb-12 tracking-tight">Nuestro Rincón en Fotos</h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              {config.gallery.map((img, i) => (
-                <div key={i} className="aspect-square rounded-2xl overflow-hidden group shadow-md">
+      {/* CARTA / ESPECIALIDADES */}
+      <section id="menu" className="py-20 sm:py-24 px-5 sm:px-6 max-w-6xl mx-auto">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-tenant-primary">
+              Nuestra cocina
+            </span>
+            <h2 className="text-3xl sm:text-5xl font-serif font-bold tracking-tight mt-2">
+              Platos de la casa
+            </h2>
+          </div>
+          <p className={`text-sm sm:text-base max-w-sm ${muted}`}>
+            Elaborados cada día con producto fresco de temporada. Pregunta por nuestras sugerencias fuera de carta.
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-6">
+          {config.services.map((dish, i) => (
+            <article
+              key={i}
+              className={`group flex flex-col sm:flex-row gap-5 p-4 sm:p-5 rounded-2xl border transition-all duration-300 hover:shadow-lg ${
+                isDark ? 'bg-stone-900/70 border-stone-800' : 'bg-white border-stone-200/80'
+              }`}
+            >
+              {dish.imageUrl && (
+                <div className="sm:w-36 sm:h-36 w-full h-48 rounded-xl overflow-hidden flex-shrink-0">
                   <img
-                    src={img}
-                    alt={`Galería ${i + 1}`}
-                    className="w-full h-full object-cover group-hover:scale-110 transition duration-500 filter brightness-95 group-hover:brightness-100"
+                    src={dish.imageUrl}
+                    alt={dish.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
+              )}
+              <div className="flex flex-col justify-between flex-grow min-w-0">
+                <div>
+                  <div className="flex items-start justify-between gap-3 mb-1.5">
+                    <h3 className="font-serif font-bold text-lg sm:text-xl leading-snug">
+                      {dish.name}
+                    </h3>
+                    {dish.price && (
+                      <span className="text-tenant-primary font-bold text-base sm:text-lg whitespace-nowrap">
+                        {dish.price}
+                      </span>
+                    )}
+                  </div>
+                  <p className={`text-sm leading-relaxed ${muted}`}>
+                    {dish.description}
+                  </p>
+                </div>
+                <div className="mt-4">
+                  <a
+                    href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
+                      `Hola ${config.name}, me gustaría encargar o reservar para probar: ${dish.name}.`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-semibold text-tenant-primary hover:underline inline-flex items-center gap-1"
+                  >
+                    Encargar por WhatsApp
+                    <LucideIcon name="ExternalLink" size={12} />
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* HISTORIA + IMAGEN */}
+      <section
+        id="about"
+        className={`py-20 sm:py-24 px-5 sm:px-6 border-t border-b ${border} ${
+          isDark ? 'bg-stone-950/50' : 'bg-white'
+        }`}
+      >
+        <div className="max-w-6xl mx-auto grid md:grid-cols-12 gap-10 lg:gap-14 items-center">
+          <div className="md:col-span-6">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-tenant-primary">
+              Nuestra historia
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-serif font-bold tracking-tight mt-2 mb-5">
+              Tradición, cercanía y buen producto
+            </h2>
+            <p className={`text-base sm:text-lg leading-relaxed mb-8 ${muted}`}>
+              {config.about}
+            </p>
+            {config.features && (
+              <div className="grid sm:grid-cols-3 gap-5 pt-6 border-t border-stone-200/70">
+                {config.features.map((feat, i) => (
+                  <div key={i}>
+                    <div className="text-tenant-primary mb-2">
+                      {feat.icon && <LucideIcon name={feat.icon} size={20} />}
+                    </div>
+                    <h4 className="font-bold text-sm mb-1">{feat.title}</h4>
+                    <p className={`text-xs leading-relaxed ${muted}`}>{feat.description}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="md:col-span-6">
+            {config.gallery && config.gallery[0] && (
+              <div className="aspect-[4/3] rounded-3xl overflow-hidden shadow-xl">
+                <img
+                  src={config.gallery[0]}
+                  alt={`Interior de ${config.name}`}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* GALERÍA + RESEÑAS */}
+      {config.gallery && config.gallery.length > 1 && (
+        <section id="gallery" className="py-20 sm:py-24 px-5 sm:px-6 max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-tenant-primary">
+              Ambiente
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-serif font-bold mt-2">
+              Nuestro rincón en fotos
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-16">
+            {config.gallery.map((img, i) => (
+              <div key={i} className="aspect-[4/3] rounded-2xl overflow-hidden group shadow-sm">
+                <img
+                  src={img}
+                  alt={`${config.name} foto ${i + 1}`}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+            ))}
+          </div>
+
+          {config.testimonials && config.testimonials.length > 0 && (
+            <div className="grid md:grid-cols-2 gap-6">
+              {config.testimonials.map((t, i) => (
+                <blockquote
+                  key={i}
+                  className={`p-7 rounded-2xl border ${
+                    isDark ? 'bg-stone-900/60 border-stone-800' : 'bg-white border-stone-200/80'
+                  }`}
+                >
+                  <div className="flex gap-1 text-amber-500 mb-3">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <LucideIcon key={n} name="Star" size={14} className="fill-amber-500" />
+                    ))}
+                  </div>
+                  <p className="font-serif text-lg leading-relaxed mb-4">“{t.quote}”</p>
+                  <footer className={`text-xs font-semibold uppercase tracking-wider ${muted}`}>
+                    {t.name}{t.role ? ` · ${t.role}` : ''}
+                  </footer>
+                </blockquote>
               ))}
             </div>
-          </div>
+          )}
         </section>
       )}
 
-      {/* CONTACTO & MAPA */}
-      <section id="contact" className={`py-24 px-6 border-t transition-colors duration-200 ${
-        isDark ? 'bg-slate-950 border-slate-900' : 'bg-white border-stone-200'
-      }`}>
-        <div className="max-w-6xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-12">
-            <div>
-              <span className="text-tenant-primary font-bold text-sm uppercase tracking-wider">¡Te Esperamos!</span>
-              <h2 className="text-3xl sm:text-5xl font-black mt-2 mb-6 tracking-tight">Contacto & Horarios</h2>
-              
-              <div className="space-y-6 mb-8">
-                <div className="flex gap-4">
-                  <div className="w-11 h-11 rounded-xl bg-tenant-primary/10 text-tenant-primary flex items-center justify-center flex-shrink-0">
-                    <LucideIcon name="MapPin" size={20} />
-                  </div>
-                  <div>
-                    <h4 className="font-bold">Dirección</h4>
-                    <p className={`text-sm ${isDark ? 'text-slate-300' : 'text-stone-600'}`}>{config.contact.address}, {config.contact.city}</p>
-                    {config.contact.mapsUrl && (
-                      <a
-                        href={config.contact.mapsUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs text-tenant-primary hover:underline font-semibold mt-1 inline-block"
-                      >
-                        Cómo llegar en Google Maps
-                      </a>
-                    )}
-                  </div>
-                </div>
+      {/* CONTACTO & RESERVAS */}
+      <section
+        id="contact"
+        className={`py-20 sm:py-24 px-5 sm:px-6 border-t ${border} ${
+          isDark ? 'bg-stone-950' : 'bg-white'
+        }`}
+      >
+        <div className="max-w-6xl mx-auto grid md:grid-cols-12 gap-10 lg:gap-14">
+          <div className="md:col-span-6">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-tenant-primary">
+              Te esperamos
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-serif font-bold tracking-tight mt-2 mb-8">
+              Horarios y ubicación
+            </h2>
 
-                <div className="flex gap-4">
-                  <div className="w-11 h-11 rounded-xl bg-tenant-primary/10 text-tenant-primary flex items-center justify-center flex-shrink-0">
-                    <LucideIcon name="Clock" size={20} />
-                  </div>
-                  <div>
-                    <h4 className="font-bold">Horario de Apertura</h4>
-                    <p className={`text-sm leading-relaxed ${isDark ? 'text-slate-300' : 'text-stone-600'}`}>
-                      {config.contact.schedule}
-                    </p>
-                  </div>
+            <div className="space-y-6">
+              <div className="flex gap-4">
+                <div className="w-11 h-11 rounded-xl bg-tenant-primary/10 text-tenant-primary flex items-center justify-center flex-shrink-0">
+                  <LucideIcon name="MapPin" size={20} />
                 </div>
-
-                <div className="flex gap-4">
-                  <div className="w-11 h-11 rounded-xl bg-tenant-primary/10 text-tenant-primary flex items-center justify-center flex-shrink-0">
-                    <LucideIcon name="Phone" size={20} />
-                  </div>
-                  <div>
-                    <h4 className="font-bold">Teléfono & WhatsApp</h4>
-                    <p className={`text-sm ${isDark ? 'text-slate-300' : 'text-stone-600'}`}>{config.contact.phone}</p>
-                    <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-stone-500'}`}>Puedes escribirnos directamente para reservas</p>
-                  </div>
+                <div>
+                  <h4 className="font-bold text-sm">Dirección</h4>
+                  <p className={`text-sm mt-0.5 ${muted}`}>{config.contact.address}, {config.contact.city}</p>
+                  {config.contact.mapsUrl && (
+                    <a
+                      href={config.contact.mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-tenant-primary hover:underline font-semibold mt-1 inline-block"
+                    >
+                      Abrir en Google Maps
+                    </a>
+                  )}
                 </div>
               </div>
 
               <div className="flex gap-4">
-                {config.social?.instagram && (
-                  <a
-                    href={config.social.instagram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`w-10 h-10 rounded-full border flex items-center justify-center hover:text-tenant-primary hover:border-tenant-primary transition ${
-                      isDark ? 'border-slate-800 text-slate-400' : 'border-stone-200 text-stone-600'
-                    }`}
-                  >
-                    <LucideIcon name="Instagram" size={18} />
+                <div className="w-11 h-11 rounded-xl bg-tenant-primary/10 text-tenant-primary flex items-center justify-center flex-shrink-0">
+                  <LucideIcon name="Clock" size={20} />
+                </div>
+                <div>
+                  <h4 className="font-bold text-sm">Horario</h4>
+                  <p className={`text-sm mt-0.5 leading-relaxed ${muted}`}>{config.contact.schedule}</p>
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <div className="w-11 h-11 rounded-xl bg-tenant-primary/10 text-tenant-primary flex items-center justify-center flex-shrink-0">
+                  <LucideIcon name="Phone" size={20} />
+                </div>
+                <div>
+                  <h4 className="font-bold text-sm">Teléfono & WhatsApp</h4>
+                  <a href={`tel:${config.contact.phone.replace(/[^0-9+]/g, '')}`} className={`text-sm mt-0.5 hover:text-tenant-primary ${muted}`}>
+                    {config.contact.phone}
                   </a>
-                )}
-                {config.social?.facebook && (
-                  <a
-                    href={config.social.facebook}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`w-10 h-10 rounded-full border flex items-center justify-center hover:text-tenant-primary hover:border-tenant-primary transition ${
-                      isDark ? 'border-slate-800 text-slate-400' : 'border-stone-200 text-stone-600'
-                    }`}
-                  >
-                    <LucideIcon name="Facebook" size={18} />
-                  </a>
-                )}
+                </div>
               </div>
             </div>
+          </div>
 
-            <div className={`p-8 rounded-3xl border ${
-              isDark ? 'bg-slate-900 border-slate-800/80 shadow-2xl shadow-black/20' : 'bg-stone-50 border-stone-200 shadow-xl'
-            }`}>
-              <h3 className="text-xl font-bold mb-6">Solicitar Reserva o Información</h3>
-              <form onSubmit={(e) => { e.preventDefault(); window.open(whatsappUrl, '_blank'); }} className="space-y-4">
+          <div className="md:col-span-6">
+            <div className={`p-7 sm:p-8 rounded-3xl border ${isDark ? 'bg-stone-900 border-stone-800' : 'bg-[#faf7f2] border-stone-200'}`}>
+              <h3 className="text-xl font-serif font-bold mb-1">Reserva tu mesa</h3>
+              <p className={`text-sm mb-6 ${muted}`}>Confirmación directa por WhatsApp en un clic.</p>
+              <form onSubmit={handleReservation} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Nombre Completo</label>
+                  <label className={`block text-xs font-semibold uppercase tracking-wider mb-1.5 ${muted}`}>
+                    Nombre
+                  </label>
                   <input
                     type="text"
                     required
-                    placeholder="Ej: Juan Pérez"
+                    value={reservation.name}
+                    onChange={(e) => setReservation((r) => ({ ...r, name: e.target.value }))}
+                    placeholder="Tu nombre"
                     className={`w-full px-4 py-3 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-tenant-primary/20 focus:border-tenant-primary ${
-                      isDark 
-                        ? 'bg-slate-950 border-slate-800 text-white placeholder-slate-500' 
-                        : 'bg-white border-stone-300 text-stone-800 placeholder-stone-400'
+                      isDark ? 'bg-stone-950 border-stone-700 text-white placeholder-stone-500' : 'bg-white border-stone-300 text-stone-900 placeholder-stone-400'
                     }`}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Número de Personas</label>
+                  <label className={`block text-xs font-semibold uppercase tracking-wider mb-1.5 ${muted}`}>
+                    Personas
+                  </label>
                   <select
+                    value={reservation.guests}
+                    onChange={(e) => setReservation((r) => ({ ...r, guests: e.target.value }))}
                     className={`w-full px-4 py-3 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-tenant-primary/20 focus:border-tenant-primary ${
-                      isDark 
-                        ? 'bg-slate-950 border-slate-800 text-white' 
-                        : 'bg-white border-stone-300 text-stone-800'
+                      isDark ? 'bg-stone-950 border-stone-700 text-white' : 'bg-white border-stone-300 text-stone-900'
                     }`}
                   >
-                    {[1,2,3,4,5,6,7,8,9,10].map(n => <option key={n} value={n}>{n} {n === 1 ? 'persona' : 'personas'}</option>)}
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+                      <option key={n} value={n}>{n} {n === 1 ? 'persona' : 'personas'}</option>
+                    ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Fecha & Hora</label>
+                  <label className={`block text-xs font-semibold uppercase tracking-wider mb-1.5 ${muted}`}>
+                    Fecha y hora
+                  </label>
                   <input
                     type="datetime-local"
                     required
+                    value={reservation.datetime}
+                    onChange={(e) => setReservation((r) => ({ ...r, datetime: e.target.value }))}
                     className={`w-full px-4 py-3 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-tenant-primary/20 focus:border-tenant-primary ${
-                      isDark 
-                        ? 'bg-slate-950 border-slate-800 text-white' 
-                        : 'bg-white border-stone-300 text-stone-800'
+                      isDark ? 'bg-stone-950 border-stone-700 text-white' : 'bg-white border-stone-300 text-stone-900'
                     }`}
                   />
                 </div>
                 <button
                   type="submit"
-                  className="w-full bg-tenant-primary hover:bg-tenant-primary/95 text-white font-bold py-4 rounded-xl transition duration-300 mt-2 shadow-lg shadow-tenant-primary/10 flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full bg-tenant-primary hover:opacity-90 text-white font-semibold py-3.5 rounded-xl transition inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <LucideIcon name="MessageCircle" size={18} />
-                  Enviar por WhatsApp
+                  Enviar reserva por WhatsApp
                 </button>
               </form>
             </div>
@@ -433,29 +422,22 @@ export default function RestaurantTemplate({ config }: Props) {
       </section>
 
       {/* FOOTER */}
-      <footer className={`py-12 border-t text-center px-6 transition-colors duration-200 ${
-        isDark ? 'bg-slate-950 border-slate-900 text-slate-500' : 'bg-stone-100 border-stone-200 text-stone-500'
-      }`}>
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
+      <footer className={`py-8 border-t px-5 sm:px-6 text-xs sm:text-sm ${border} ${muted}`}>
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
           <p>© {new Date().getFullYear()} {config.name}. Todos los derechos reservados.</p>
-          <p className="flex items-center justify-center gap-1.5">
-            Creado con ❤️ por
-            <a href="http://localhost:3000" target="_blank" rel="noopener noreferrer" className="font-bold text-tenant-primary hover:underline">
-              ggsite.es
-            </a>
-          </p>
+          <p>{config.contact.city} · {config.contact.phone}</p>
         </div>
       </footer>
 
-      {/* BOTON DE WHATSAPP FLOTANTE */}
+      {/* WHATSAPP FLOTANTE */}
       <a
-        href={whatsappUrl}
+        href={baseWhatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-[#25D366] text-white rounded-full flex items-center justify-center shadow-2xl hover:scale-110 active:scale-95 transition-all duration-300 shadow-green-500/30"
+        className="fixed bottom-5 right-5 z-40 w-13 h-13 bg-[#25D366] text-white rounded-full flex items-center justify-center shadow-xl hover:scale-105 transition-transform"
         title="Reservar por WhatsApp"
       >
-        <LucideIcon name="MessageCircle" size={30} />
+        <LucideIcon name="MessageCircle" size={26} />
       </a>
     </div>
   );

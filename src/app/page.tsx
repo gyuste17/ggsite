@@ -1,21 +1,57 @@
 'use client';
 
 import React, { useState } from 'react';
-import { 
-  Sparkles, 
-  Utensils, 
-  Wrench, 
-  Scissors, 
-  ArrowRight, 
-  CheckCircle2, 
-  ShieldCheck, 
-  ChevronRight,
-  Send,
-  Sun,
-  Moon,
+import {
+  ArrowRight,
+  ArrowUpRight,
+  CheckCircle2,
   FileText,
-  BadgePercent
+  Globe,
+  Moon,
+  Send,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Sun,
+  Zap,
 } from 'lucide-react';
+import sitesData from '@/data/sites.json';
+import { SiteConfig } from '@/types/site';
+
+const sites = sitesData as SiteConfig[];
+
+const SECTOR_META: Record<
+  SiteConfig['sector'],
+  { label: string; summary: string; urlPreview: string; accent: string }
+> = {
+  restaurante: {
+    label: 'Hostelería',
+    summary:
+      'Carta visual con precios, reservas directas por WhatsApp, galería de ambiente y mapa de ubicación.',
+    urlPreview: 'barpaco.es',
+    accent: 'text-orange-700 bg-orange-50 border-orange-200',
+  },
+  servicios: {
+    label: 'Servicios y oficios',
+    summary:
+      'Enfoque en llamada inmediata y urgencias 24h, tarifas claras, garantías y formulario de avería.',
+    urlPreview: 'fontaneriagomez.es',
+    accent: 'text-sky-700 bg-sky-50 border-sky-200',
+  },
+  belleza: {
+    label: 'Belleza y estética',
+    summary:
+      'Estética editorial serena, carta de tratamientos con precios limpios, galería vertical y cita rápida.',
+    urlPreview: 'anaestilistas.es',
+    accent: 'text-pink-700 bg-pink-50 border-pink-200',
+  },
+  general: {
+    label: 'Comercio local',
+    summary: 'Diseño adaptable pensado para convertir visitas locales en llamadas o mensajes.',
+    urlPreview: 'tunegocio.es',
+    accent: 'text-indigo-700 bg-indigo-50 border-indigo-200',
+  },
+};
 
 export default function MotherPage() {
   const [darkMode, setDarkMode] = useState(false);
@@ -26,19 +62,18 @@ export default function MotherPage() {
     phone: '',
     sector: 'restaurante',
     insuranceCheck: 'si',
-    message: ''
+    message: '',
   });
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     const whatsappText = `Hola ggsite! Estoy interesado en la digitalización a coste cero.
 - Negocio: ${formData.businessName}
 - Propietario: ${formData.ownerName}
@@ -52,433 +87,485 @@ export default function MotherPage() {
     setFormSubmitted(true);
   };
 
+  const surface = darkMode ? 'bg-[#090d16] text-slate-100' : 'bg-[#f8fafc] text-slate-900';
+  const muted = darkMode ? 'text-slate-400' : 'text-slate-600';
+  const card = darkMode
+    ? 'bg-[#0f1623] border-slate-800/90'
+    : 'bg-white border-slate-200/90 shadow-sm shadow-slate-200/50';
+  const divider = darkMode ? 'border-slate-800/80' : 'border-slate-200/90';
+
   return (
-    <div className={`min-h-screen font-sans transition-colors duration-300 relative w-full overflow-x-hidden selection:bg-indigo-500/30 ${
-      darkMode ? 'bg-[#07090e] text-slate-100' : 'bg-slate-50 text-slate-800'
-    }`}>
-      
-      {/* Auroras de fondo */}
-      {darkMode ? (
-        <>
-          <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-blue-600/10 blur-[120px] pointer-events-none" />
-          <div className="absolute top-[20%] right-[-10%] w-[60%] h-[60%] rounded-full bg-indigo-600/10 blur-[150px] pointer-events-none" />
-          <div className="absolute bottom-[-10%] left-[20%] w-[50%] h-[50%] rounded-full bg-purple-600/10 blur-[130px] pointer-events-none" />
-        </>
-      ) : (
-        <>
-          <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-blue-500/5 blur-[120px] pointer-events-none" />
-          <div className="absolute top-[20%] right-[-10%] w-[60%] h-[60%] rounded-full bg-indigo-500/5 blur-[150px] pointer-events-none" />
-          <div className="absolute bottom-[-10%] left-[20%] w-[50%] h-[50%] rounded-full bg-purple-500/5 blur-[130px] pointer-events-none" />
-        </>
-      )}
+    <div className={`min-h-screen w-full overflow-x-hidden transition-colors duration-300 ${surface}`}>
+      {/* Fondo sutil editorial con cuadrícula muy fina */}
+      <div
+        className="fixed inset-0 pointer-events-none z-0 opacity-[0.35]"
+        style={{
+          backgroundImage: darkMode
+            ? 'radial-gradient(circle at 1px 1px, rgba(148,163,184,0.14) 1px, transparent 0)'
+            : 'radial-gradient(circle at 1px 1px, rgba(15,23,42,0.06) 1px, transparent 0)',
+          backgroundSize: '28px 28px',
+        }}
+      />
 
       {/* HEADER */}
-      <header className={`relative z-10 max-w-6xl mx-auto px-6 py-6 flex items-center justify-between border-b backdrop-blur-md transition-colors duration-300 ${
-        darkMode ? 'border-slate-900/60' : 'border-slate-200'
-      }`}>
-        <a href="#" className="text-2xl font-black tracking-tight flex items-center gap-1.5">
-          <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">ggsite</span>
-          <span className={darkMode ? 'text-slate-400' : 'text-slate-500'}>.es</span>
-        </a>
-        
-        <nav className={`hidden md:flex items-center gap-8 text-sm font-semibold transition-colors ${
-          darkMode ? 'text-slate-400' : 'text-slate-600'
-        }`}>
-          <a href="#how-it-works" className={`transition-colors ${darkMode ? 'hover:text-slate-100' : 'hover:text-slate-950'}`}>¿Cómo funciona?</a>
-          <a href="#templates" className={`transition-colors ${darkMode ? 'hover:text-slate-100' : 'hover:text-slate-950'}`}>Plantillas</a>
-          <a href="#benefits" className={`transition-colors ${darkMode ? 'hover:text-slate-100' : 'hover:text-slate-950'}`}>Beneficios</a>
-        </nav>
-
-        <div className="flex items-center gap-4">
-          {/* Switch Modo Claro/Oscuro */}
-          <button
-            onClick={() => setDarkMode(!darkMode)}
-            className={`p-2.5 rounded-xl border transition-all duration-300 cursor-pointer ${
-              darkMode 
-                ? 'border-slate-800 bg-slate-900/50 text-amber-400 hover:text-amber-300' 
-                : 'border-slate-250 bg-white text-slate-700 hover:bg-slate-100'
-            }`}
-            aria-label="Alternar modo oscuro"
-          >
-            {darkMode ? <Sun size={18} className="animate-spin-slow" /> : <Moon size={18} />}
-          </button>
-
-          <a
-            href="#contact"
-            className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-2.5 rounded-xl transition duration-300 shadow-lg shadow-indigo-600/10 text-sm flex items-center gap-2"
-          >
-            Digitalizar ya
-            <ArrowRight size={16} />
+      <header
+        className={`sticky top-0 z-40 border-b backdrop-blur-xl transition-colors duration-300 ${
+          darkMode
+            ? 'bg-[#090d16]/85 border-slate-800/80'
+            : 'bg-[#f8fafc]/85 border-slate-200/90'
+        }`}
+      >
+        <div className="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <a href="#" className="text-xl font-black tracking-tight flex items-center gap-0.5 font-display">
+            <span className={darkMode ? 'text-white' : 'text-slate-950'}>ggsite</span>
+            <span className="text-indigo-600">.es</span>
           </a>
+
+          <nav className={`hidden md:flex items-center gap-8 text-sm font-medium ${muted}`}>
+            <a href="#templates" className={`transition-colors ${darkMode ? 'hover:text-white' : 'hover:text-slate-950'}`}>
+              Plantillas
+            </a>
+            <a href="#how-it-works" className={`transition-colors ${darkMode ? 'hover:text-white' : 'hover:text-slate-950'}`}>
+              Cómo funciona
+            </a>
+            <a href="#benefits" className={`transition-colors ${darkMode ? 'hover:text-white' : 'hover:text-slate-950'}`}>
+              Qué incluye
+            </a>
+          </nav>
+
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <button
+              onClick={() => setDarkMode((prev) => !prev)}
+              className={`p-2 rounded-lg border transition-colors cursor-pointer ${
+                darkMode
+                  ? 'border-slate-700 bg-slate-900 text-amber-400 hover:bg-slate-800'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+              }`}
+              aria-label="Cambiar entre modo claro y oscuro"
+            >
+              {darkMode ? <Sun size={17} /> : <Moon size={17} />}
+            </button>
+
+            <a
+              href="#contact"
+              className={`inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-lg transition-colors ${
+                darkMode
+                  ? 'bg-white text-slate-950 hover:bg-slate-200'
+                  : 'bg-slate-950 text-white hover:bg-slate-800'
+              }`}
+            >
+              <span>Empezar</span>
+              <ArrowRight size={15} />
+            </a>
+          </div>
         </div>
       </header>
 
       {/* HERO */}
-      <section className="relative z-10 max-w-6xl mx-auto px-6 pt-20 pb-24 text-center">
-        <div className={`inline-flex items-center gap-2 border px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-8 transition-colors duration-300 ${
-          darkMode 
-            ? 'bg-indigo-500/10 border-indigo-500/20 text-indigo-300' 
-            : 'bg-indigo-50/80 border-indigo-200 text-indigo-700'
-        }`}>
-          <Sparkles size={14} />
-          Digitalización Local Premium
-        </div>
-
-        <h1 className={`text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight mb-8 leading-tight transition-colors duration-300 ${
-          darkMode ? 'text-white' : 'text-slate-900'
-        }`}>
-          Tu página web profesional,{' '}
-          <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-            a coste cero.
-          </span>
-        </h1>
-
-        <p className={`text-lg sm:text-xl max-w-3xl mx-auto mb-12 leading-relaxed transition-colors duration-300 ${
-          darkMode ? 'text-slate-400' : 'text-slate-600'
-        }`}>
-          Digitalizamos tu bar, restaurante, peluquería o negocio local sin que te cueste nada. Analizamos tus seguros actuales sin compromiso, mejoramos tus condiciones y te regalamos tu web totalmente personalizada.
-        </p>
-
-        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-          <a
-            href="#templates"
-            className="w-full sm:w-auto bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold px-8 py-4 rounded-xl transition duration-300 shadow-xl shadow-indigo-600/20 flex items-center justify-center gap-3 text-lg"
-          >
-            Ver Demos de Plantillas
-            <ArrowRight size={20} />
-          </a>
-          <a
-            href="#contact"
-            className={`w-full sm:w-auto font-bold px-8 py-4 rounded-xl border transition duration-300 flex items-center justify-center gap-2 text-lg ${
-              darkMode 
-                ? 'bg-slate-900/80 hover:bg-slate-800 border-slate-800 text-slate-200' 
-                : 'bg-white hover:bg-slate-100 border-slate-250 text-slate-700'
+      <section className="relative z-10 max-w-6xl mx-auto px-5 sm:px-6 pt-16 sm:pt-24 pb-16 sm:pb-24">
+        <div className="max-w-3xl mx-auto text-center">
+          <div
+            className={`inline-flex items-center gap-2 border px-3.5 py-1.5 rounded-full text-xs font-semibold mb-7 ${
+              darkMode
+                ? 'bg-indigo-500/10 border-indigo-400/25 text-indigo-300'
+                : 'bg-white border-slate-200 text-slate-700 shadow-xs'
             }`}
           >
-            Digitalizar mi Negocio
-          </a>
+            <Sparkles size={13} className="text-indigo-600" />
+            Webs con dominio propio para negocios locales
+          </div>
+
+          <h1
+            className={`text-4xl sm:text-6xl font-black tracking-tight leading-[1.08] font-display mb-6 ${
+              darkMode ? 'text-white' : 'text-slate-950'
+            }`}
+          >
+            Tu web profesional,{' '}
+            <span className="bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">
+              a coste cero.
+            </span>
+          </h1>
+
+          <p className={`text-base sm:text-xl leading-relaxed max-w-2xl mx-auto mb-9 ${muted}`}>
+            Elige una plantilla lista para tu sector. Revisamos tus seguros actuales sin compromiso y estrenas página web con tu propio dominio, lista para captar clientes.
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+            <a
+              href="#templates"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-7 py-3.5 rounded-xl transition-colors shadow-lg shadow-indigo-600/20 text-base"
+            >
+              Ver demos en vivo
+              <ArrowRight size={18} />
+            </a>
+            <a
+              href="#how-it-works"
+              className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 font-semibold px-7 py-3.5 rounded-xl border transition-colors text-base ${
+                darkMode
+                  ? 'bg-slate-900/70 border-slate-700 text-slate-200 hover:bg-slate-800'
+                  : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-100'
+              }`}
+            >
+              Cómo funciona
+            </a>
+          </div>
+
+          {/* Franja de confianza */}
+          <div className={`mt-10 pt-8 border-t ${divider} flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-xs sm:text-sm font-medium ${muted}`}>
+            <span className="inline-flex items-center gap-1.5">
+              <Globe size={15} className="text-indigo-600" />
+              Dominio propio incluido
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Smartphone size={15} className="text-indigo-600" />
+              Optimizada para móvil
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Zap size={15} className="text-indigo-600" />
+              Red global Cloudflare
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck size={15} className="text-indigo-600" />
+              Sin cuotas mensuales
+            </span>
+          </div>
         </div>
       </section>
 
-      {/* CÓMO FUNCIONA */}
-      <section id="how-it-works" className={`relative z-10 py-24 border-t border-b transition-colors duration-300 ${
-        darkMode ? 'border-slate-900 bg-slate-950/40' : 'border-slate-200 bg-slate-100/40'
-      }`}>
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <span className="text-indigo-600 font-bold text-sm uppercase tracking-wider">El Proceso</span>
-            <h2 className="text-3xl sm:text-5xl font-black mt-2 tracking-tight">Digitalización Sencilla en 3 Pasos</h2>
-            <div className="w-12 h-1 bg-indigo-600 mx-auto mt-4 rounded-full" />
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            <div className={`border rounded-2xl p-8 relative transition duration-300 ${
-              darkMode 
-                ? 'bg-[#0b0e14] border-slate-900 hover:border-slate-800' 
-                : 'bg-white border-slate-200 hover:border-slate-300'
-            }`}>
-              <div className="w-12 h-12 bg-blue-500/10 text-blue-600 rounded-xl flex items-center justify-center mb-6 font-bold text-xl">
-                <Sparkles size={22} />
-              </div>
-              <h3 className="text-xl font-bold mb-4">1. Elige tu Plantilla</h3>
-              <p className={`text-sm leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                Elige la plantilla que mejor se adapte a tu actividad comercial (restauración, estética, oficios o un diseño corporativo general).
-              </p>
+      {/* SHOWCASE DE PLANTILLAS (Protagonista) */}
+      <section id="templates" className={`relative z-10 py-20 sm:py-24 border-t ${divider}`}>
+        <div className="max-w-6xl mx-auto px-5 sm:px-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-indigo-600">
+                Demostraciones interactivas
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-black tracking-tight font-display mt-2">
+                Explora nuestras plantillas
+              </h2>
             </div>
-
-            <div className={`border rounded-2xl p-8 relative transition duration-300 ${
-              darkMode 
-                ? 'bg-[#0b0e14] border-slate-900 hover:border-slate-800' 
-                : 'bg-white border-slate-200 hover:border-slate-300'
-            }`}>
-              <div className="w-12 h-12 bg-indigo-500/10 text-indigo-600 rounded-xl flex items-center justify-center mb-6 font-bold text-xl">
-                <FileText size={22} />
-              </div>
-              <h3 className="text-xl font-bold mb-4">2. Revisamos tus Seguros</h3>
-              <p className={`text-sm leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                Analizamos tus pólizas actuales sin ningún compromiso. Si logramos mejorar tus precios o coberturas, nos nombras mediador de tus seguros.
-              </p>
-            </div>
-
-            <div className={`border rounded-2xl p-8 relative transition duration-300 ${
-              darkMode 
-                ? 'bg-[#0b0e14] border-slate-900 hover:border-slate-800' 
-                : 'bg-white border-slate-200 hover:border-slate-300'
-            }`}>
-              <div className="w-12 h-12 bg-purple-500/10 text-purple-600 rounded-xl flex items-center justify-center mb-6 font-bold text-xl">
-                <CheckCircle2 size={22} />
-              </div>
-              <h3 className="text-xl font-bold mb-4">3. Web Gratis Activa</h3>
-              <p className={`text-sm leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                Nos pasas los datos básicos de tu negocio y publicamos tu página web totalmente personalizada a coste cero y lista para recibir clientes.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* PLANTILLAS DEMO */}
-      <section id="templates" className="relative z-10 py-24">
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <span className="text-indigo-600 font-bold text-sm uppercase tracking-wider">Demostraciones</span>
-            <h2 className="text-3xl sm:text-5xl font-black mt-2 tracking-tight">Nuestras Plantillas Disponibles</h2>
-            <p className={`mt-4 max-w-xl mx-auto ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-              Diseños modernos optimizados para convertir visitas en llamadas telefónicas o reservas por WhatsApp.
+            <p className={`text-sm sm:text-base max-w-md ${muted}`}>
+              Cada diseño se personaliza con tu logo, colores, fotos reales, precios y botón directo a tu WhatsApp o teléfono.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            
-            {/* Restauración */}
-            <div className={`border rounded-2xl overflow-hidden group transition duration-300 flex flex-col justify-between shadow-xl ${
-              darkMode 
-                ? 'bg-[#0b0e14] border-slate-900/80 hover:border-indigo-500/35 hover:shadow-2xl hover:shadow-indigo-950/20' 
-                : 'bg-white border-slate-200 hover:border-indigo-400 hover:shadow-2xl hover:shadow-indigo-100/40'
-            }`}>
-              <div>
-                <div className="h-48 bg-gradient-to-br from-amber-600/20 to-orange-700/20 relative flex items-center justify-center">
-                  <Utensils size={48} className="text-orange-500 group-hover:scale-110 transition duration-300" />
-                  <span className="absolute top-4 right-4 bg-orange-600/10 text-orange-600 border border-orange-500/20 px-3 py-1 rounded-full text-xs font-bold">
-                    Hostelería
-                  </span>
-                </div>
-                <div className="p-6">
-                  <h3 className="text-xl font-bold mb-2">Restauración</h3>
-                  <p className={`text-sm leading-relaxed mb-6 ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                    Ideal para bares, cafeterías y restaurantes. Incluye menú/carta digital interactivo, reservas directas a WhatsApp, horarios y mapa interactivo.
-                  </p>
-                </div>
-              </div>
-              <div className="p-6 pt-0">
-                <a
-                  href="/site/barpaco"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`w-full text-center border font-semibold py-3 rounded-xl transition duration-300 flex items-center justify-center gap-2 group-hover:shadow-lg text-sm ${
-                    darkMode
-                      ? 'bg-slate-900 hover:bg-indigo-600 hover:text-white border-slate-800 hover:border-indigo-500/30 text-slate-300'
-                      : 'bg-slate-50 hover:bg-indigo-600 hover:text-white border-slate-200 hover:border-indigo-500/30 text-slate-700'
-                  }`}
+          <div className="grid md:grid-cols-3 gap-7">
+            {sites.map((site) => {
+              const meta = SECTOR_META[site.sector] || SECTOR_META.general;
+              return (
+                <article
+                  key={site.id}
+                  className={`rounded-2xl border overflow-hidden flex flex-col justify-between group transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${card}`}
                 >
-                  Ver Demo (Bar Paco)
-                  <ChevronRight size={16} />
-                </a>
-              </div>
-            </div>
+                  <div>
+                    {/* Marco tipo navegador */}
+                    <div className={`border-b ${divider}`}>
+                      <div
+                        className={`px-3.5 py-2.5 flex items-center justify-between gap-2 ${
+                          darkMode ? 'bg-slate-900' : 'bg-slate-100/90'
+                        }`}
+                      >
+                        <div className="flex items-center gap-1.5">
+                          <span className="w-2.5 h-2.5 rounded-full bg-rose-400/80" />
+                          <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
+                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
+                        </div>
+                        <span
+                          className={`text-[11px] font-mono px-2.5 py-0.5 rounded-md truncate max-w-[160px] ${
+                            darkMode ? 'bg-slate-800 text-slate-300' : 'bg-white text-slate-500 border border-slate-200/80'
+                          }`}
+                        >
+                          {meta.urlPreview}
+                        </span>
+                        <span
+                          className="w-3 h-3 rounded-full ring-2 ring-white/60 flex-shrink-0"
+                          style={{ backgroundColor: site.theme.primary }}
+                          title={`Color principal: ${site.theme.primary}`}
+                        />
+                      </div>
 
-            {/* Oficios */}
-            <div className={`border rounded-2xl overflow-hidden group transition duration-300 flex flex-col justify-between shadow-xl ${
-              darkMode 
-                ? 'bg-[#0b0e14] border-slate-900/80 hover:border-indigo-500/35 hover:shadow-2xl hover:shadow-indigo-950/20' 
-                : 'bg-white border-slate-200 hover:border-indigo-400 hover:shadow-2xl hover:shadow-indigo-100/40'
-            }`}>
-              <div>
-                <div className="h-48 bg-gradient-to-br from-blue-600/20 to-sky-700/20 relative flex items-center justify-center">
-                  <Wrench size={48} className="text-sky-500 group-hover:scale-110 transition duration-300" />
-                  <span className="absolute top-4 right-4 bg-sky-500/10 text-sky-600 border border-sky-500/20 px-3 py-1 rounded-full text-xs font-bold">
-                    Servicios
-                  </span>
-                </div>
-                <div className="p-6">
-                  <h3 className="text-xl font-bold mb-2">Servicios Técnicos</h3>
-                  <p className={`text-sm leading-relaxed mb-6 ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                    Pensada para fontaneros, electricistas, pintores o cerrajeros. Enfoque directo en llamadas de urgencia 24h, listado de servicios y testimonios.
-                  </p>
-                </div>
-              </div>
-              <div className="p-6 pt-0">
-                <a
-                  href="/site/fontanerogomez"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`w-full text-center border font-semibold py-3 rounded-xl transition duration-300 flex items-center justify-center gap-2 group-hover:shadow-lg text-sm ${
-                    darkMode
-                      ? 'bg-slate-900 hover:bg-indigo-600 hover:text-white border-slate-800 hover:border-indigo-500/30 text-slate-300'
-                      : 'bg-slate-50 hover:bg-indigo-600 hover:text-white border-slate-200 hover:border-indigo-500/30 text-slate-700'
-                  }`}
-                >
-                  Ver Demo (Fontanería Gómez)
-                  <ChevronRight size={16} />
-                </a>
-              </div>
-            </div>
+                      {/* Vista previa real con la foto del negocio */}
+                      <div className="relative h-48 overflow-hidden bg-slate-900">
+                        {site.hero.backgroundImage && (
+                          <img
+                            src={site.hero.backgroundImage}
+                            alt={`Vista previa de ${site.name}`}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-transparent" />
+                        <div className="absolute bottom-3.5 left-4 right-4 text-white">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-white/75">
+                            {site.tagline || meta.label}
+                          </p>
+                          <p className="text-lg font-extrabold leading-tight font-display">
+                            {site.name}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
 
-            {/* Estética */}
-            <div className={`border rounded-2xl overflow-hidden group transition duration-300 flex flex-col justify-between shadow-xl ${
-              darkMode 
-                ? 'bg-[#0b0e14] border-slate-900/80 hover:border-indigo-500/35 hover:shadow-2xl hover:shadow-indigo-950/20' 
-                : 'bg-white border-slate-200 hover:border-indigo-400 hover:shadow-2xl hover:shadow-indigo-100/40'
-            }`}>
-              <div>
-                <div className="h-48 bg-gradient-to-br from-pink-600/20 to-purple-700/20 relative flex items-center justify-center">
-                  <Scissors size={48} className="text-pink-500 group-hover:scale-110 transition duration-300" />
-                  <span className="absolute top-4 right-4 bg-pink-500/10 text-pink-600 border border-pink-500/20 px-3 py-1 rounded-full text-xs font-bold">
-                    Cuidado Personal
-                  </span>
-                </div>
-                <div className="p-6">
-                  <h3 className="text-xl font-bold mb-2">Belleza & Estética</h3>
-                  <p className={`text-sm leading-relaxed mb-6 ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                    Perfecto para peluquerías, centros de estética y manicura. Estilo elegante, lista de precios/tratamientos, galería de trabajos y agenda WhatsApp.
-                  </p>
-                </div>
-              </div>
-              <div className="p-6 pt-0">
-                <a
-                  href="/site/peluqueriaana"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`w-full text-center border font-semibold py-3 rounded-xl transition duration-300 flex items-center justify-center gap-2 group-hover:shadow-lg text-sm ${
-                    darkMode
-                      ? 'bg-slate-900 hover:bg-indigo-600 hover:text-white border-slate-800 hover:border-indigo-500/30 text-slate-300'
-                      : 'bg-slate-50 hover:bg-indigo-655 hover:text-white border-slate-200 hover:border-indigo-500/30 text-slate-700'
-                  }`}
-                >
-                  Ver Demo (Ana Estilistas)
-                  <ChevronRight size={16} />
-                </a>
-              </div>
-            </div>
+                    <div className="p-6">
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <span
+                          className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${
+                            darkMode
+                              ? 'bg-slate-800 border-slate-700 text-slate-200'
+                              : meta.accent
+                          }`}
+                        >
+                          {meta.label}
+                        </span>
+                        <span className={`text-xs font-medium ${muted}`}>
+                          {site.contact.city}
+                        </span>
+                      </div>
+                      <p className={`text-sm leading-relaxed ${muted}`}>
+                        {meta.summary}
+                      </p>
+                    </div>
+                  </div>
 
+                  <div className="px-6 pb-6">
+                    <a
+                      href={`/site/${site.subdomain}`}
+                      className={`w-full inline-flex items-center justify-center gap-2 font-semibold py-3 rounded-xl text-sm border transition-colors ${
+                        darkMode
+                          ? 'bg-slate-900 border-slate-700 text-white hover:bg-indigo-600 hover:border-indigo-600'
+                          : 'bg-slate-50 border-slate-200 text-slate-900 hover:bg-slate-950 hover:text-white hover:border-slate-950'
+                      }`}
+                    >
+                      <span>Abrir demo en vivo</span>
+                      <ArrowUpRight size={16} />
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* BENEFICIOS */}
-      <section id="benefits" className={`relative z-10 py-24 border-t transition-colors duration-300 ${
-        darkMode ? 'border-slate-900 bg-slate-950/20' : 'border-slate-200 bg-slate-100/10'
-      }`}>
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div>
-              <span className="text-indigo-600 font-bold text-sm uppercase tracking-wider font-sans">Ventajas ggsite</span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold mt-2 mb-6 tracking-tight">Tu web sin costes ni dolores de cabeza</h2>
-              
-              <div className="space-y-6">
-                <div className="flex gap-4">
-                  <div className="w-10 h-10 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center flex-shrink-0">
-                    <BadgePercent size={18} />
-                  </div>
-                  <div>
-                    <h4 className="font-bold mb-1">Sin Cuota de Alta ni Mensual</h4>
-                    <p className={`text-sm leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                      No cobramos por el diseño ni la programación. El servicio se cubre al trasladar la mediación de tus seguros (local, comercio, coche, etc.) a nuestra correduría asociada, optimizando tu precio.
-                    </p>
-                  </div>
-                </div>
+      {/* DIAGRAMA SENCILLO EN 3 PASOS */}
+      <section
+        id="how-it-works"
+        className={`relative z-10 py-20 sm:py-24 border-t ${divider} ${
+          darkMode ? 'bg-slate-950/50' : 'bg-white'
+        }`}
+      >
+        <div className="max-w-6xl mx-auto px-5 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto mb-14">
+            <span className="text-xs font-bold uppercase tracking-widest text-indigo-600">
+              Proceso sencillo
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-black tracking-tight font-display mt-2">
+              Cómo estrenas tu web sin pagar
+            </h2>
+          </div>
 
-                <div className="flex gap-4">
-                  <div className="w-10 h-10 rounded-lg bg-indigo-500/10 text-indigo-600 flex items-center justify-center flex-shrink-0">
-                    <ShieldCheck size={18} />
-                  </div>
+          <div className="grid md:grid-cols-3 gap-6 relative">
+            {[
+              {
+                step: '01',
+                icon: Sparkles,
+                title: 'Eliges una plantilla',
+                text: 'Exploras las demos y nos indicas cuál encaja mejor con tu negocio y estilo.',
+              },
+              {
+                step: '02',
+                icon: FileText,
+                title: 'Revisamos tus seguros',
+                text: 'Estudiamos tus pólizas actuales sin compromiso. Si mejoramos condiciones, pasamos a ser tu mediador.',
+              },
+              {
+                step: '03',
+                icon: CheckCircle2,
+                title: 'Publicamos tu web',
+                text: 'Cargamos tus fotos, carta o servicios y la activamos bajo tu propio dominio a coste cero.',
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.step}
+                  className={`rounded-2xl border p-7 flex flex-col justify-between ${
+                    darkMode ? 'bg-[#0f1623] border-slate-800' : 'bg-[#f8fafc] border-slate-200/90'
+                  }`}
+                >
                   <div>
-                    <h4 className="font-bold mb-1">Hosting Premium Incluido</h4>
-                    <p className={`text-sm leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                      Tu web se aloja en servidores de alta velocidad a nivel mundial con Vercel. Máxima disponibilidad y velocidad de carga garantizada sin que pagues nada de mantenimiento.
-                    </p>
+                    <div className="flex items-center justify-between mb-6">
+                      <div
+                        className={`w-11 h-11 rounded-xl flex items-center justify-center ${
+                          darkMode ? 'bg-indigo-500/15 text-indigo-300' : 'bg-indigo-50 text-indigo-600'
+                        }`}
+                      >
+                        <Icon size={20} />
+                      </div>
+                      <span className={`text-sm font-mono font-bold ${darkMode ? 'text-slate-600' : 'text-slate-300'}`}>
+                        {item.step}
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-bold font-display mb-2">{item.title}</h3>
+                    <p className={`text-sm leading-relaxed ${muted}`}>{item.text}</p>
                   </div>
                 </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
-                <div className="flex gap-4">
-                  <div className="w-10 h-10 rounded-lg bg-purple-500/10 text-purple-600 flex items-center justify-center flex-shrink-0">
-                    <Sparkles size={18} />
+      {/* QUÉ INCLUYE */}
+      <section id="benefits" className={`relative z-10 py-20 sm:py-24 border-t ${divider}`}>
+        <div className="max-w-6xl mx-auto px-5 sm:px-6">
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-6">
+              <span className="text-xs font-bold uppercase tracking-widest text-indigo-600">
+                Todo resuelto
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-black tracking-tight font-display mt-2 mb-5">
+                Tú te dedicas a tu negocio, nosotros a tu web
+              </h2>
+              <p className={`text-base leading-relaxed mb-8 ${muted}`}>
+                Sin presupuestos inflados ni mantenimiento técnico. Te entregamos una página rápida, profesional y pensada para que te llamen o te escriban por WhatsApp.
+              </p>
+
+              <div className="space-y-4">
+                {[
+                  {
+                    title: 'Sin cuota de alta ni mensualidad',
+                    desc: 'El desarrollo y el mantenimiento se cubren con la mediación de tus seguros actuales.',
+                  },
+                  {
+                    title: 'Alojamiento profesional en Cloudflare',
+                    desc: 'Velocidad global, certificado SSL automático y soporte para tu propio dominio .es o .com.',
+                  },
+                  {
+                    title: 'Cambios básicos y puesta a punto',
+                    desc: 'Configuramos horarios, teléfono, carta o tarifas y el enlace directo a Google Maps y WhatsApp.',
+                  },
+                ].map((b) => (
+                  <div key={b.title} className="flex gap-3.5">
+                    <div className="mt-0.5 w-6 h-6 rounded-full bg-indigo-600/10 text-indigo-600 flex items-center justify-center flex-shrink-0">
+                      <CheckCircle2 size={15} />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-sm sm:text-base">{b.title}</h4>
+                      <p className={`text-sm mt-0.5 leading-relaxed ${muted}`}>{b.desc}</p>
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="font-bold mb-1">Diseño Adaptable (Responsive)</h4>
-                    <p className={`text-sm leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                      Más del 80% de tus clientes te buscarán en el móvil. Todas nuestras plantillas están adaptadas para verse increíbles y ser cómodas de navegar en pantallas pequeñas.
-                    </p>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
 
-            <div className={`p-8 rounded-3xl border transition duration-300 shadow-xl ${
-              darkMode ? 'bg-[#0b0e14] border-slate-900 shadow-black/20' : 'bg-white border-slate-200 shadow-slate-100'
-            }`}>
-              <h3 className="text-xl font-bold mb-4">¿Por qué lo hacemos a cambio de la mediación?</h3>
-              <p className={`text-sm leading-relaxed mb-6 ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                Es una colaboración en la que todos ganamos. Al nombrarnos mediadores de tus pólizas de seguros existentes (comercio, responsabilidad civil, vida, vehículos):
+            <div className={`lg:col-span-6 rounded-3xl border p-7 sm:p-9 ${card}`}>
+              <h3 className="text-xl font-bold font-display mb-2">
+                Resumen del acuerdo
+              </h3>
+              <p className={`text-sm mb-6 ${muted}`}>
+                Transparente y sin letra pequeña.
               </p>
-              
-              <div className="space-y-3 text-sm font-medium">
-                <div className={`flex items-center gap-3 p-3 rounded-lg border ${
-                  darkMode ? 'bg-slate-950/60 border-slate-900' : 'bg-slate-50 border-slate-100'
-                }`}>
-                  <span className="text-indigo-600 font-bold">✔</span>
-                  <span>Analizamos tus pólizas y te buscamos mejores ofertas en aseguradoras líderes.</span>
-                </div>
-                <div className={`flex items-center gap-3 p-3 rounded-lg border ${
-                  darkMode ? 'bg-slate-950/60 border-slate-900' : 'bg-slate-50 border-slate-100'
-                }`}>
-                  <span className="text-indigo-600 font-bold">✔</span>
-                  <span>Tú no pagas más; al contrario, solemos reducir el importe anual de tus seguros.</span>
-                </div>
-                <div className={`flex items-center gap-3 p-3 rounded-lg border ${
-                  darkMode ? 'bg-slate-950/60 border-slate-900' : 'bg-slate-50 border-slate-100'
-                }`}>
-                  <span className="text-indigo-600 font-bold">✔</span>
-                  <span>A cambio, nosotros financiamos la creación y el mantenimiento de tu nueva web.</span>
-                </div>
+
+              <div className="space-y-3 text-sm">
+                {[
+                  { label: 'Diseño y personalización web', value: '0 €' },
+                  { label: 'Alojamiento en Cloudflare + SSL', value: '0 €' },
+                  { label: 'Dominio propio conectado', value: 'Incluido' },
+                  { label: 'Revisión de tus seguros actuales', value: 'Sin compromiso' },
+                ].map((row) => (
+                  <div
+                    key={row.label}
+                    className={`flex items-center justify-between gap-4 py-3 border-b last:border-b-0 ${divider}`}
+                  >
+                    <span className={muted}>{row.label}</span>
+                    <span className="font-bold text-indigo-600 whitespace-nowrap">{row.value}</span>
+                  </div>
+                ))}
               </div>
+
+              <a
+                href="#contact"
+                className={`mt-7 w-full inline-flex items-center justify-center gap-2 font-semibold py-3.5 rounded-xl transition-colors text-sm ${
+                  darkMode
+                    ? 'bg-white text-slate-950 hover:bg-slate-200'
+                    : 'bg-slate-950 text-white hover:bg-slate-800'
+                }`}
+              >
+                Solicitar revisión sin compromiso
+                <ArrowRight size={16} />
+              </a>
             </div>
           </div>
         </div>
       </section>
 
       {/* CONTACTO */}
-      <section id="contact" className="relative z-10 py-24 border-t border-slate-900">
-        <div className="max-w-4xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <span className="text-indigo-600 font-bold text-sm uppercase tracking-wider">Solicitud</span>
-            <h2 className="text-3xl sm:text-5xl font-black mt-2 tracking-tight font-sans">Digitaliza tu Negocio Hoy</h2>
-            <p className={`mt-4 ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>Déjanos los datos básicos de tu negocio y te informaremos sin compromiso.</p>
+      <section
+        id="contact"
+        className={`relative z-10 py-20 sm:py-24 border-t ${divider} ${
+          darkMode ? 'bg-slate-950/50' : 'bg-white'
+        }`}
+      >
+        <div className="max-w-3xl mx-auto px-5 sm:px-6">
+          <div className="text-center mb-12">
+            <span className="text-xs font-bold uppercase tracking-widest text-indigo-600">
+              Contacto
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-black tracking-tight font-display mt-2">
+              Cuéntanos sobre tu negocio
+            </h2>
+            <p className={`mt-3 text-sm sm:text-base ${muted}`}>
+              Déjanos los datos básicos y abrimos una conversación directa por WhatsApp.
+            </p>
           </div>
 
           {formSubmitted ? (
-            <div className={`border p-8 rounded-3xl text-center ${
-              darkMode ? 'bg-emerald-950/20 border-emerald-500/20' : 'bg-emerald-50 border-emerald-200'
-            }`}>
-              <div className="w-16 h-16 bg-emerald-550/10 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                <CheckCircle2 size={32} />
+            <div
+              className={`border p-8 rounded-2xl text-center ${
+                darkMode
+                  ? 'bg-emerald-950/30 border-emerald-500/30'
+                  : 'bg-emerald-50 border-emerald-200'
+              }`}
+            >
+              <div className="w-14 h-14 bg-emerald-500/15 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-5">
+                <CheckCircle2 size={28} />
               </div>
-              <h3 className="text-2xl font-bold mb-2">¡Solicitud Lista para Enviar!</h3>
-              <p className={`mb-6 max-w-md mx-auto text-sm ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                Se ha abierto la aplicación de WhatsApp para enviarnos tus datos. Nos pondremos en contacto contigo en breve.
+              <h3 className="text-xl font-bold font-display mb-2">Solicitud lista para enviar</h3>
+              <p className={`mb-6 max-w-md mx-auto text-sm ${muted}`}>
+                Hemos abierto WhatsApp con tus datos pre-rellenados. Te responderemos lo antes posible.
               </p>
-              <button 
-                onClick={() => setFormSubmitted(false)} 
+              <button
+                onClick={() => setFormSubmitted(false)}
                 className="text-xs text-indigo-600 font-bold uppercase tracking-wider hover:underline cursor-pointer"
               >
-                Enviar otro formulario
+                Enviar otra consulta
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className={`p-8 rounded-3xl shadow-2xl grid md:grid-cols-2 gap-6 border transition duration-300 ${
-              darkMode 
-                ? 'bg-[#0b0e14] border-slate-900/60' 
-                : 'bg-white border-slate-200'
-            }`}>
+            <form onSubmit={handleSubmit} className={`p-6 sm:p-8 rounded-2xl border grid md:grid-cols-2 gap-5 ${card}`}>
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Nombre del Negocio</label>
+                <label className={`block text-xs font-semibold uppercase tracking-wider mb-2 ${muted}`}>
+                  Nombre del negocio
+                </label>
                 <input
                   type="text"
                   name="businessName"
                   required
                   value={formData.businessName}
                   onChange={handleInputChange}
-                  placeholder="Ej: Cafetería Avenida, Pintores Sevilla..."
+                  placeholder="Ej: Cafetería Avenida"
                   className={`w-full border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition ${
-                    darkMode 
-                      ? 'bg-[#07090e] border-slate-900 text-white placeholder-slate-600' 
-                      : 'bg-slate-50 border-slate-350 text-slate-800 placeholder-slate-400'
+                    darkMode
+                      ? 'bg-[#090d16] border-slate-700 text-white placeholder-slate-500'
+                      : 'bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400'
                   }`}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Propietario / Contacto</label>
+                <label className={`block text-xs font-semibold uppercase tracking-wider mb-2 ${muted}`}>
+                  Tu nombre
+                </label>
                 <input
                   type="text"
                   name="ownerName"
@@ -487,89 +574,97 @@ export default function MotherPage() {
                   onChange={handleInputChange}
                   placeholder="Ej: Manuel García"
                   className={`w-full border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition ${
-                    darkMode 
-                      ? 'bg-[#07090e] border-slate-900 text-white placeholder-slate-600' 
-                      : 'bg-slate-50 border-slate-300 text-slate-800 placeholder-slate-400'
+                    darkMode
+                      ? 'bg-[#090d16] border-slate-700 text-white placeholder-slate-500'
+                      : 'bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400'
                   }`}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Teléfono móvil</label>
+                <label className={`block text-xs font-semibold uppercase tracking-wider mb-2 ${muted}`}>
+                  Teléfono
+                </label>
                 <input
                   type="tel"
                   name="phone"
                   required
                   value={formData.phone}
                   onChange={handleInputChange}
-                  placeholder="Ej: +34 600 000 000"
+                  placeholder="+34 600 000 000"
                   className={`w-full border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition ${
-                    darkMode 
-                      ? 'bg-[#07090e] border-slate-900 text-white' 
-                      : 'bg-slate-50 border-slate-350 text-slate-800'
+                    darkMode
+                      ? 'bg-[#090d16] border-slate-700 text-white placeholder-slate-500'
+                      : 'bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400'
                   }`}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Sector de Actividad</label>
+                <label className={`block text-xs font-semibold uppercase tracking-wider mb-2 ${muted}`}>
+                  Sector
+                </label>
                 <select
                   name="sector"
                   value={formData.sector}
                   onChange={handleInputChange}
                   className={`w-full border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition ${
-                    darkMode 
-                      ? 'bg-[#07090e] border-slate-900 text-slate-300' 
-                      : 'bg-slate-50 border-slate-350 text-slate-700'
+                    darkMode
+                      ? 'bg-[#090d16] border-slate-700 text-slate-100'
+                      : 'bg-slate-50 border-slate-300 text-slate-900'
                   }`}
                 >
-                  <option value="restaurante">Restauración (Bares, Cafés, Rest.)</option>
-                  <option value="servicios">Servicios y Oficios (Fontanería, Reparaciones...)</option>
-                  <option value="belleza">Belleza y Cuidado (Peluquería, Estética...)</option>
-                  <option value="general">Otros comercios locales</option>
+                  <option value="restaurante">Restauración (bar, café, restaurante)</option>
+                  <option value="servicios">Servicios y oficios</option>
+                  <option value="belleza">Belleza y estética</option>
+                  <option value="general">Otro comercio local</option>
                 </select>
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">¿Quieres una revisión gratuita de tus seguros comerciales?</label>
+                <label className={`block text-xs font-semibold uppercase tracking-wider mb-2 ${muted}`}>
+                  Revisión gratuita de seguros
+                </label>
                 <select
                   name="insuranceCheck"
                   value={formData.insuranceCheck}
                   onChange={handleInputChange}
                   className={`w-full border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition ${
-                    darkMode 
-                      ? 'bg-[#07090e] border-slate-900 text-slate-300' 
-                      : 'bg-slate-50 border-slate-350 text-slate-700'
+                    darkMode
+                      ? 'bg-[#090d16] border-slate-700 text-slate-100'
+                      : 'bg-slate-50 border-slate-300 text-slate-900'
                   }`}
                 >
-                  <option value="si">Sí, quiero el estudio gratuito para beneficiarme de la web gratis</option>
-                  <option value="no">Solo quiero información general sobre las plantillas</option>
+                  <option value="si">Sí, quiero la revisión sin compromiso para la web gratis</option>
+                  <option value="no">Solo quiero información sobre las plantillas</option>
                 </select>
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Mensaje o comentarios adicionales</label>
+                <label className={`block text-xs font-semibold uppercase tracking-wider mb-2 ${muted}`}>
+                  Comentarios
+                </label>
                 <textarea
                   name="message"
-                  rows={4}
+                  rows={3}
                   required
                   value={formData.message}
                   onChange={handleInputChange}
-                  placeholder="Cuéntanos un poco sobre tu negocio y qué te gustaría incluir en la página web..."
+                  placeholder="Cuéntanos qué plantilla te gusta o qué necesitas destacar en tu web..."
                   className={`w-full border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition ${
-                    darkMode 
-                      ? 'bg-[#07090e] border-slate-900 text-white' 
-                      : 'bg-slate-50 border-slate-350 text-slate-800'
+                    darkMode
+                      ? 'bg-[#090d16] border-slate-700 text-white placeholder-slate-500'
+                      : 'bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400'
                   }`}
                 />
               </div>
 
               <button
                 type="submit"
-                className="md:col-span-2 w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold py-4 rounded-xl transition duration-300 shadow-lg shadow-indigo-600/10 flex items-center justify-center gap-2 cursor-pointer text-lg"
+                className="md:col-span-2 w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3.5 rounded-xl transition-colors shadow-lg shadow-indigo-600/20 inline-flex items-center justify-center gap-2 cursor-pointer text-base"
               >
-                <Send size={18} />
-                Enviar Solicitud
+                <Send size={17} />
+                Enviar por WhatsApp
               </button>
             </form>
           )}
@@ -577,18 +672,15 @@ export default function MotherPage() {
       </section>
 
       {/* FOOTER */}
-      <footer className={`relative z-10 py-16 border-t text-center px-6 transition-colors duration-300 ${
-        darkMode ? 'border-slate-900/60 bg-slate-950/80 text-slate-500' : 'border-slate-200 bg-white text-slate-450'
-      }`}>
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6 text-sm font-semibold">
-          <p>
-            ggsite<span className="text-indigo-600">.es</span> - Soluciones de Digitalización
+      <footer className={`relative z-10 py-10 border-t ${divider} ${muted}`}>
+        <div className="max-w-6xl mx-auto px-5 sm:px-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs sm:text-sm">
+          <p className="font-bold font-display">
+            <span className={darkMode ? 'text-white' : 'text-slate-950'}>ggsite</span>
+            <span className="text-indigo-600">.es</span>
           </p>
-          <p>© {new Date().getFullYear()} ggsite.es. Todos los derechos reservados.</p>
-          <p>Digitalización inteligente para negocios locales.</p>
+          <p>© {new Date().getFullYear()} ggsite.es · Digitalización de negocios locales</p>
         </div>
       </footer>
-      
     </div>
   );
 }

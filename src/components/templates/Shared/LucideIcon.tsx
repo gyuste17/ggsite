@@ -1,5 +1,54 @@
 import React from 'react';
-import * as Icons from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Calendar,
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
+  ExternalLink,
+  Heart,
+  HelpCircle,
+  MapPin,
+  MessageCircle,
+  MessageSquare,
+  Phone,
+  Quote,
+  Scissors,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  Star,
+  Sun,
+  Utensils,
+  Wrench,
+  type LucideProps,
+} from 'lucide-react';
+
+const ICON_MAP: Record<string, React.ComponentType<LucideProps>> = {
+  ArrowLeft,
+  ArrowRight,
+  Calendar,
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
+  ExternalLink,
+  Heart,
+  HelpCircle,
+  MapPin,
+  MessageCircle,
+  MessageSquare,
+  Phone,
+  Quote,
+  Scissors,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  Star,
+  Sun,
+  Utensils,
+  Wrench,
+};
 
 interface Props {
   name: string;
@@ -8,14 +57,6 @@ interface Props {
 }
 
 export default function LucideIcon({ name, className = '', size = 24 }: Props) {
-  // Mapeamos los nombres comunes para evitar importar toda la librería en caliente si no es necesario,
-  // pero usando las importaciones directas o un diccionario controlado es 100% seguro contra fallos.
-  const IconComponent = (Icons as any)[name];
-
-  if (!IconComponent) {
-    // Icono por defecto en caso de no encontrarse
-    return <Icons.HelpCircle className={className} size={size} />;
-  }
-
+  const IconComponent = ICON_MAP[name] || HelpCircle;
   return <IconComponent className={className} size={size} />;
 }
