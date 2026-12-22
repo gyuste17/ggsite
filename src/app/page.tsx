@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import sitesData from '@/data/sites.json';
 import { SiteConfig } from '@/types/site';
+import MorphingHero, { HERO_SLIDES } from '@/components/MorphingHero';
 
 const sites = sitesData as SiteConfig[];
 
@@ -55,6 +56,8 @@ const SECTOR_META: Record<
 
 export default function MotherPage() {
   const [darkMode, setDarkMode] = useState(false);
+  const [heroIndex, setHeroIndex] = useState(0);
+  const [isOverHero, setIsOverHero] = useState(true);
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [formData, setFormData] = useState({
     businessName: '',
@@ -64,6 +67,15 @@ export default function MotherPage() {
     insuranceCheck: 'si',
     message: '',
   });
+
+  useEffect(() => {
+    const onScroll = () => setIsOverHero(window.scrollY < 520);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const activeSlide = HERO_SLIDES[heroIndex];
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -107,28 +119,69 @@ export default function MotherPage() {
         }}
       />
 
-      {/* HEADER */}
+      {/* HEADER (sincronizado con el Hero arriba, y con claro/oscuro al hacer scroll) */}
       <header
-        className={`sticky top-0 z-40 border-b backdrop-blur-xl transition-colors duration-300 ${
-          darkMode
-            ? 'bg-[#090d16]/85 border-slate-800/80'
-            : 'bg-[#f8fafc]/85 border-slate-200/90'
-        }`}
+        className="sticky top-0 z-40 border-b backdrop-blur-xl transition-all duration-700"
+        style={
+          isOverHero
+            ? {
+                backgroundColor: `rgba(${activeSlide.bgRgb}, 0.88)`,
+                borderColor: activeSlide.isDark
+                  ? 'rgba(255, 255, 255, 0.08)'
+                  : 'rgba(15, 23, 42, 0.08)',
+              }
+            : {
+                backgroundColor: darkMode
+                  ? 'rgba(9, 13, 22, 0.88)'
+                  : 'rgba(248, 250, 252, 0.88)',
+                borderColor: darkMode
+                  ? 'rgba(30, 41, 59, 0.8)'
+                  : 'rgba(226, 232, 240, 0.9)',
+              }
+        }
       >
         <div className="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <a href="#" className="text-xl font-black tracking-tight flex items-center gap-0.5 font-display">
-            <span className={darkMode ? 'text-white' : 'text-slate-950'}>ggsite</span>
-            <span className="text-indigo-600">.es</span>
+          <a
+            href="#"
+            className="text-xl font-black tracking-tight flex items-center gap-0.5 font-display transition-colors duration-500"
+          >
+            <span
+              style={{
+                color: isOverHero
+                  ? activeSlide.ink
+                  : darkMode
+                  ? '#ffffff'
+                  : '#020617',
+              }}
+            >
+              ggsite
+            </span>
+            <span
+              style={{
+                color: isOverHero ? activeSlide.accent : '#4f46e5',
+              }}
+            >
+              .es
+            </span>
           </a>
 
-          <nav className={`hidden md:flex items-center gap-8 text-sm font-medium ${muted}`}>
-            <a href="#templates" className={`transition-colors ${darkMode ? 'hover:text-white' : 'hover:text-slate-950'}`}>
+          <nav
+            className="hidden md:flex items-center gap-8 text-sm font-medium transition-colors duration-500"
+            style={{
+              color: isOverHero
+                ? activeSlide.mutedInk
+                : darkMode
+                ? '#94a3b8'
+                : '#475569',
+            }}
+          >
+            <a href="#templates" className="hover:opacity-100 opacity-85 transition-opacity">
               Plantillas
             </a>
-            <a href="#how-it-works" className={`transition-colors ${darkMode ? 'hover:text-white' : 'hover:text-slate-950'}`}>
+            <a href="#how-it-works" className="hover:opacity-100 opacity-85 transition-opacity">
               Cómo funciona
             </a>
-            <a href="#benefits" className={`transition-colors ${darkMode ? 'hover:text-white' : 'hover:text-slate-950'}`}>
+            <a href="#benefits" className="hover:opacity-100 opacity-85 transition-opacity">
               Qué incluye
             </a>
           </nav>
@@ -136,11 +189,24 @@ export default function MotherPage() {
           <div className="flex items-center gap-2.5 sm:gap-3">
             <button
               onClick={() => setDarkMode((prev) => !prev)}
-              className={`p-2 rounded-lg border transition-colors cursor-pointer ${
-                darkMode
-                  ? 'border-slate-700 bg-slate-900 text-amber-400 hover:bg-slate-800'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
-              }`}
+              className="p-2 rounded-lg border transition-colors cursor-pointer"
+              style={
+                isOverHero
+                  ? {
+                      borderColor: activeSlide.isDark
+                        ? 'rgba(255,255,255,0.18)'
+                        : 'rgba(15,23,42,0.16)',
+                      backgroundColor: activeSlide.isDark
+                        ? 'rgba(255,255,255,0.06)'
+                        : 'rgba(255,255,255,0.7)',
+                      color: activeSlide.ink,
+                    }
+                  : {
+                      borderColor: darkMode ? '#334155' : '#e2e8f0',
+                      backgroundColor: darkMode ? '#0f172a' : '#ffffff',
+                      color: darkMode ? '#fbbf24' : '#334155',
+                    }
+              }
               aria-label="Cambiar entre modo claro y oscuro"
             >
               {darkMode ? <Sun size={17} /> : <Moon size={17} />}
@@ -148,11 +214,20 @@ export default function MotherPage() {
 
             <a
               href="#contact"
-              className={`inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-lg transition-colors ${
-                darkMode
-                  ? 'bg-white text-slate-950 hover:bg-slate-200'
-                  : 'bg-slate-950 text-white hover:bg-slate-800'
-              }`}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 transition-all duration-500 hover:brightness-110"
+              style={
+                isOverHero
+                  ? {
+                      backgroundColor: activeSlide.accent,
+                      color: activeSlide.accentInk,
+                      borderRadius: activeSlide.buttonRadius,
+                    }
+                  : {
+                      backgroundColor: darkMode ? '#ffffff' : '#020617',
+                      color: darkMode ? '#020617' : '#ffffff',
+                      borderRadius: '8px',
+                    }
+              }
             >
               <span>Empezar</span>
               <ArrowRight size={15} />
@@ -161,76 +236,30 @@ export default function MotherPage() {
         </div>
       </header>
 
-      {/* HERO */}
-      <section className="relative z-10 max-w-6xl mx-auto px-5 sm:px-6 pt-16 sm:pt-24 pb-16 sm:pb-24">
-        <div className="max-w-3xl mx-auto text-center">
-          <div
-            className={`inline-flex items-center gap-2 border px-3.5 py-1.5 rounded-full text-xs font-semibold mb-7 ${
-              darkMode
-                ? 'bg-indigo-500/10 border-indigo-400/25 text-indigo-300'
-                : 'bg-white border-slate-200 text-slate-700 shadow-xs'
-            }`}
-          >
-            <Sparkles size={13} className="text-indigo-600" />
-            Webs con dominio propio para negocios locales
-          </div>
+      {/* HERO DINÁMICO (imagen derecha con degradado + cambio completo de estilo cada 3,2s) */}
+      <MorphingHero activeIndex={heroIndex} onSelectIndex={setHeroIndex} />
 
-          <h1
-            className={`text-4xl sm:text-6xl font-black tracking-tight leading-[1.08] font-display mb-6 ${
-              darkMode ? 'text-white' : 'text-slate-950'
-            }`}
-          >
-            Tu web profesional,{' '}
-            <span className="bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">
-              a coste cero.
-            </span>
-          </h1>
-
-          <p className={`text-base sm:text-xl leading-relaxed max-w-2xl mx-auto mb-9 ${muted}`}>
-            Elige una plantilla lista para tu sector. Revisamos tus seguros actuales sin compromiso y estrenas página web con tu propio dominio, lista para captar clientes.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
-            <a
-              href="#templates"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-7 py-3.5 rounded-xl transition-colors shadow-lg shadow-indigo-600/20 text-base"
-            >
-              Ver demos en vivo
-              <ArrowRight size={18} />
-            </a>
-            <a
-              href="#how-it-works"
-              className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 font-semibold px-7 py-3.5 rounded-xl border transition-colors text-base ${
-                darkMode
-                  ? 'bg-slate-900/70 border-slate-700 text-slate-200 hover:bg-slate-800'
-                  : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-100'
-              }`}
-            >
-              Cómo funciona
-            </a>
-          </div>
-
-          {/* Franja de confianza */}
-          <div className={`mt-10 pt-8 border-t ${divider} flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-xs sm:text-sm font-medium ${muted}`}>
-            <span className="inline-flex items-center gap-1.5">
-              <Globe size={15} className="text-indigo-600" />
-              Dominio propio incluido
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Smartphone size={15} className="text-indigo-600" />
-              Optimizada para móvil
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Zap size={15} className="text-indigo-600" />
-              Red global Cloudflare
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck size={15} className="text-indigo-600" />
-              Sin cuotas mensuales
-            </span>
-          </div>
+      {/* FRANJA DE CONFIANZA */}
+      <div className={`relative z-10 border-b ${divider} ${darkMode ? 'bg-[#090d16]' : 'bg-white'}`}>
+        <div className={`max-w-6xl mx-auto px-5 sm:px-6 py-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs sm:text-sm font-medium ${muted}`}>
+          <span className="inline-flex items-center gap-1.5">
+            <Globe size={15} className="text-indigo-600" />
+            Dominio propio incluido
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Smartphone size={15} className="text-indigo-600" />
+            Optimizada para móvil
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Zap size={15} className="text-indigo-600" />
+            Red global Cloudflare
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck size={15} className="text-indigo-600" />
+            Sin cuotas mensuales
+          </span>
         </div>
-      </section>
+      </div>
 
       {/* SHOWCASE DE PLANTILLAS (Protagonista) */}
       <section id="templates" className={`relative z-10 py-20 sm:py-24 border-t ${divider}`}>

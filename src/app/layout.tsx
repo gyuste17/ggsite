@@ -1,5 +1,12 @@
 import type { Metadata } from "next";
-import { Inter, Outfit, Playfair_Display } from "next/font/google";
+import {
+  Inter,
+  Lora,
+  Outfit,
+  Playfair_Display,
+  Space_Grotesk,
+  Syne,
+} from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -17,6 +24,27 @@ const outfit = Outfit({
 const playfair = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const lora = Lora({
+  variable: "--font-lora",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+const syne = Syne({
+  variable: "--font-syne",
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
   display: "swap",
 });
 
@@ -34,7 +62,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${inter.variable} ${outfit.variable} ${playfair.variable} h-full antialiased scroll-smooth`}
+      className={`${inter.variable} ${outfit.variable} ${playfair.variable} ${spaceGrotesk.variable} ${lora.variable} ${syne.variable} h-full antialiased scroll-smooth`}
     >
       <body className="min-h-full flex flex-col font-sans">{children}</body>
     </html>
